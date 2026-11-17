@@ -1,0 +1,15 @@
+# USUIR (Fu et al., AAAI 2022) - https://github.com/zhenqifu/USUIR
+# Original code targeted Python 3.7 / PyTorch 1.7.1; pinned here to versions that run on
+# Python 3.12 and support RTX 50-series GPUs (sm_120).
+# Install: pip install -r requirements.txt
+#
+# PyTorch CUDA 13.0 wheels. For CPU-only or older GPUs, swap this URL for the matching one from pytorch.org.
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+torch==2.14.1
+torchvision==0.29.2      # transforms.ToTensor (data.py, utils.py)
+numpy==2.5.4
+pillow==13.0.0           # image I/O, augmentation, Gaussian-blur background light (utils.get_A)
+
+# measure.py only (PSNR/SSIM vs. UIEB references)
+scikit-image

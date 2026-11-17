@@ -1,0 +1,19 @@
+# MSDGAN (Guo, Li & Zhuang 2020) PyTorch implementation
+# Install: pip install -r requirements.txt
+#
+# PyTorch CUDA 13.0 wheels (needed for RTX 50-series / Blackwell, sm_120).
+# For CPU-only or older GPUs, swap this URL for the matching one from pytorch.org.
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+torch==2.14.1
+torchvision==0.29.2
+
+numpy==2.5.4
+pillow==13.0.0
+scipy==1.18.1
+tqdm==4.70.1
+matplotlib==3.11.2
+
+# Metrics (UCIQE/UIQM color conversions) and SIFT/Canny application tests
+scikit-image
+opencv-python
