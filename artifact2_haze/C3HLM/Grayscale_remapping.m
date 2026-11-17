@@ -1,44 +1,44 @@
 % Grayscale World White Balance and Histogram Auto-Contrast Adjustment
-% »Ò¶ÈÊÀ½ç°×Æ½ºâºÍÖ±·½Í¼×Ô¶¯¶Ô±È¶Èµ÷Õû
+% ç°åº¦ä¸–ç•Œç™½å¹³è¡¡å’Œç›´æ–¹å›¾è‡ªåŠ¨å¯¹æ¯”åº¦è°ƒæ•´
 function output = Grayscale_remapping(image)
 
 % Extract the RGB channels from the input image
-% ´ÓÊäÈëÍ¼ÏñÖĞÌáÈ¡RGBÍ¨µÀ
+% ä»è¾“å…¥å›¾åƒä¸­æå–RGBé€šé“
 r = image(:, :, 1);
 g = image(:, :, 2);
 b = image(:, :, 3);
 
 % Calculate the mean of each RGB channel
-% ¼ÆËãÃ¿¸öRGBÍ¨µÀµÄ¾ùÖµ
+% è®¡ç®—æ¯ä¸ªRGBé€šé“çš„å‡å€¼
 Mean(1) = mean(mean(r));
 Mean(2) = mean(mean(g));
 Mean(3) = mean(mean(b));
 
 % Find the maximum values of each RGB channel
-% ÕÒµ½Ã¿¸öRGBÍ¨µÀµÄ×î´óÖµ
+% æ‰¾åˆ°æ¯ä¸ªRGBé€šé“çš„æœ€å¤§å€¼
 V(1) = max(max(r));
 V(2) = max(max(g));
 V(3) = max(max(b));
 
 % Find the overall maximum value and the average mean
-% ÕÒµ½×ÜµÄ×î´óÖµºÍÆ½¾ù¾ùÖµ
+% æ‰¾åˆ°æ€»çš„æœ€å¤§å€¼å’Œå¹³å‡å‡å€¼
 max_1 = max(V);
 
 % Define the ratio for the saturation level (can be adjusted for more/less contrast)
-% ¶¨Òå±¥ºÍ¶È¼¶±ğµÄ±ÈÀı£¨¿ÉÒÔµ÷ÕûÒÔ»ñµÃ¸ü¶à»ò¸üÉÙµÄ¶Ô±È¶È£©
+% å®šä¹‰é¥±å’Œåº¦çº§åˆ«çš„æ¯”ä¾‹ï¼ˆå¯ä»¥è°ƒæ•´ä»¥è·å¾—æ›´å¤šæˆ–æ›´å°‘çš„å¯¹æ¯”åº¦ï¼‰
 ratio = [1, 1, 1];
 
 % Set the saturation level for quantile adjustment
-% ÉèÖÃÁ¿»¯µ÷ÕûµÄ±¥ºÍ¶È¼¶±ğ
+% è®¾ç½®é‡åŒ–è°ƒæ•´çš„é¥±å’Œåº¦çº§åˆ«
 satLevel = 0.001 * ratio;
 
 % Get the size of the image
-% »ñÈ¡Í¼ÏñµÄ´óĞ¡
+% è·å–å›¾åƒçš„å¤§å°
 [m, n, p] = size(image);
 imgRGB_orig = zeros(p, m * n);
 
 % Reshape each RGB channel into a row vector for processing
-% ½«Ã¿¸öRGBÍ¨µÀÖØËÜÎªĞĞÏòÁ¿ÒÔ½øĞĞ´¦Àí
+% å°†æ¯ä¸ªRGBé€šé“é‡å¡‘ä¸ºè¡Œå‘é‡ä»¥è¿›è¡Œå¤„ç†
 for i = 1 : p
    imgRGB_orig(i, : ) = reshape(double(image(:, :, i)), [1, m * n]);
 end
@@ -46,36 +46,36 @@ end
 imRGB = zeros(size(imgRGB_orig));
 
 % Histogram contrast adjustment
-% Ö±·½Í¼¶Ô±È¶Èµ÷Õû
+% ç›´æ–¹å›¾å¯¹æ¯”åº¦è°ƒæ•´
 for ch = 1 : p
     % Define quantile range for contrast adjustment
-    % ¶¨Òå¶Ô±È¶Èµ÷ÕûµÄ·ÖÎ»Êı·¶Î§
+    % å®šä¹‰å¯¹æ¯”åº¦è°ƒæ•´çš„åˆ†ä½æ•°èŒƒå›´
     q = [satLevel(ch), 1 - satLevel(ch)];
     tiles = quantile(imgRGB_orig(ch, :), q); % Calculate quantiles
     temp = imgRGB_orig(ch, :);
     
     % Clip pixel values based on the quantiles
-    % ¸ù¾İ·ÖÎ»Êı²Ã¼ôÏñËØÖµ
+    % æ ¹æ®åˆ†ä½æ•°è£å‰ªåƒç´ å€¼
     temp(temp < tiles(1)) = tiles(1);
     temp(temp > tiles(2)) = tiles(2);
     
     % Store adjusted values
-    % ´æ´¢µ÷ÕûºóµÄÖµ
+    % å­˜å‚¨è°ƒæ•´åçš„å€¼
     imRGB(ch, :) = temp;
     
     % Normalize the pixel values to the range [0, max_1]
-    % ½«ÏñËØÖµ¹éÒ»»¯µ½[0, max_1]·¶Î§
+    % å°†åƒç´ å€¼å½’ä¸€åŒ–åˆ°[0, max_1]èŒƒå›´
     pmin = min(imRGB(ch, :));
     pmax = max(imRGB(ch, :));
     imRGB(ch, :) = (imRGB(ch, :) - pmin) / (pmax - pmin) * max_1;
 end
 
 % Initialize the output image
-% ³õÊ¼»¯Êä³öÍ¼Ïñ
+% åˆå§‹åŒ–è¾“å‡ºå›¾åƒ
 output = zeros(size(image));
 
 % Reshape and assign the adjusted RGB values back to the output image
-% ÖØËÜ²¢½«µ÷ÕûºóµÄRGBÖµ·ÖÅä»ØÊä³öÍ¼Ïñ
+% é‡å¡‘å¹¶å°†è°ƒæ•´åçš„RGBå€¼åˆ†é…å›è¾“å‡ºå›¾åƒ
 for i = 1 : p
         output(:, :, i) = reshape(imRGB(i, :), [m, n]); 
 end

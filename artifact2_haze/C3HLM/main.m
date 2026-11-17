@@ -1,52 +1,62 @@
-% Clear previous variables and close all figure windows
-% 清除之前的变量并关闭所有图形窗口
+% Batch runner for C3HLM (Wang et al., TGRS 2024), adapted for MATLAB Online.
+% Changes from the original main.m:
+%   - Linux/portable paths (fullfile) instead of 'image\11_Images\'
+%   - accepts bmp/png/jpg/jpeg/tif inputs, not only bmp
+%   - writes each result to output_dir as PNG instead of displaying it and pausing
+%   - skips non-RGB images with a warning; prints progress and timing
+% The algorithm itself (CCCBLSHL.m and helpers) is unchanged.
+
 clear; close all
 
-% Set the directory where the images are stored
-% 设置图像存储的目录
-images_dir = 'image\11_Images\';
+% ---- Settings ----------------------------------------------------------
+input_dir    = fullfile('image', '11_Images');   % folder of input images
+output_dir   = 'results';                        % created if missing
+show_figures = false;                            % true = also show input/output side by side
+% ------------------------------------------------------------------------
 
-% Get a list of all bmp images in the directory
-% 获取目录中所有bmp格式图像的列表,对应其他格式图片，可自行添加
-listing = cat(1, dir(fullfile(images_dir, '*.bmp')));
+if ~isfolder(input_dir)
+    error('Input folder not found: %s (current folder: %s)', input_dir, pwd);
+end
+if ~isfolder(output_dir)
+    mkdir(output_dir);
+end
 
-% Loop over each image in the directory
-% 遍历目录中的每一张图像
-for i_img = 1:length(listing)
-    
-    % Read the input image
-    % 读取输入图像
-    Input = imread(fullfile(images_dir,listing(i_img).name));
-    
-    % Extract the image name (without extension)
-    % 提取图像名称（不带扩展名）
+exts = {'*.bmp', '*.png', '*.jpg', '*.jpeg', '*.tif', '*.tiff'};
+listing = [];
+for k = 1:numel(exts)
+    listing = [listing; dir(fullfile(input_dir, exts{k}))]; %#ok<AGROW>
+end
+if isempty(listing)
+    error('No images found in %s', input_dir);
+end
+
+fprintf('Processing %d images from %s -> %s\n', numel(listing), input_dir, output_dir);
+t_all = tic;
+
+for i_img = 1:numel(listing)
+    Input = imread(fullfile(listing(i_img).folder, listing(i_img).name));
     [~, img_name, ~] = fileparts(listing(i_img).name);
-    
-    % Remove the '_input' part from the image name
-    % 从图像名称中去除'_input'部分
     img_name = strrep(img_name, '_input', '');
 
-    % Apply the underwater image restoration algorithm (Constrained Color Compensation and Background Light Color Space-based Haze-Line Model)
-    % 应用水下图像恢复算法（基于约束色彩补偿和背景光颜色空间的雾线模型）
-    output = CCCBLSHL(Input);  % Underwater Image Restoration via Constrained Color Compensation and Background Light Color Space-based Haze-Line Model
-    % Create a new figure to display the original and enhanced images side by side
-    % 创建一个新图形以并排显示原始图像和增强图像
-    figure(1);
-    
-    % Display the original image in the first subplot
-    % 在第一个子图中显示原始图像
-    subplot(1, 2, 1);
-    imshow(Input);
-    title('Original Image'); % 设置标题为“原始图像”
-    
-    % Display the enhanced image in the second subplot
-    % 在第二个子图中显示增强图像
-    subplot(1, 2, 2);
-    imshow(output);
-    title('Enhanced Image'); % 设置标题为“增强图像”
-    
-    % Wait for the user to press Enter before continuing
-    % 等待用户按回车键再继续
-    disp('Press Enter to continue to the next image...');
-    pause; % Pauses until the user presses a key
+    if size(Input, 3) ~= 3
+        warning('Skipping %s: not a 3-channel RGB image', listing(i_img).name);
+        continue
+    end
+
+    t_img = tic;
+    output = CCCBLSHL(Input);  % Constrained Color Compensation + Background Light Color Space-based Haze-Line Model
+
+    % Keep values in a valid image range before saving
+    output = min(max(real(output), 0), 1);
+    imwrite(output, fullfile(output_dir, [img_name '.png']));
+    fprintf('[%d/%d] %s  (%.1f s)\n', i_img, numel(listing), listing(i_img).name, toc(t_img));
+
+    if show_figures
+        figure(1);
+        subplot(1, 2, 1); imshow(Input);  title('Original Image');
+        subplot(1, 2, 2); imshow(output); title('Enhanced Image');
+        drawnow;
+    end
 end
+
+fprintf('Done in %.1f s\n', toc(t_all));
