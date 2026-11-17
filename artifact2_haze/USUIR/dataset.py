@@ -7,7 +7,9 @@ import random
 
 
 def is_image_file(filename):
-    return any(filename.endswith(extension) for extension in [".png", ".jpg", ".bmp"])
+    # ECE 253 change: case-insensitive, and also accept .jpeg/.tif/.tiff
+    return any(filename.lower().endswith(extension)
+               for extension in [".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"])
 
 
 def load_img(filepath):

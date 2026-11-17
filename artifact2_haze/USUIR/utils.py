@@ -6,9 +6,9 @@ from torchvision.transforms import ToTensor
 
 
 def my_save_image(name, image_np, output_path=""):
-    if not os.path.exists(output_path):
-        os.mkdir(output_path)
-        
+    # ECE 253 change: makedirs also creates missing parent folders
+    os.makedirs(output_path, exist_ok=True)
+
     p = np_to_pil(image_np)
     p.save(output_path + "{}".format(name))
 

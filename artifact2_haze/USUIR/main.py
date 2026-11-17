@@ -1,5 +1,6 @@
 import os
-os.environ['CUDA_VISIBLE_DEVICES'] = '1'
+# ECE 253 change: removed hard-coded os.environ['CUDA_VISIBLE_DEVICES'] = '1' (GPU 1 does not exist on a
+# single-GPU machine). Select a GPU with the CUDA_VISIBLE_DEVICES env var if needed.
 from torch.utils.data import DataLoader
 from net.net import net
 import argparse
@@ -106,11 +107,8 @@ def test(testing_data_loader):
             j_out, t_out = model(input)
             a_out = get_A(input).cuda()
 
-            if not os.path.exists(opt.output_folder):
-                os.mkdir(opt.output_folder)
-                os.mkdir(opt.output_folder + 'J/')
-                os.mkdir(opt.output_folder + 'A/')
-                os.mkdir(opt.output_folder + 'T/')
+            for sub in ('J/', 'A/', 'T/'):  # ECE 253 change: makedirs creates missing parents
+                os.makedirs(opt.output_folder + sub, exist_ok=True)
             j_out_np = np.clip(torch_to_np(j_out), 0, 1)
             t_out_np = np.clip(torch_to_np(t_out), 0, 1)
             a_out_np = np.clip(torch_to_np(a_out), 0, 1)
@@ -121,7 +119,8 @@ def test(testing_data_loader):
 
 
 def checkpoint(epoch):
-    model_out_path = opt.save_folder+"epoch_{}.pth".format(epoch)
+    os.makedirs(opt.save_folder, exist_ok=True)  # ECE 253 change: torch.save fails if the folder is missing
+    model_out_path = os.path.join(opt.save_folder, "epoch_{}.pth".format(epoch))
     torch.save(model.state_dict(), model_out_path)
     print("Checkpoint saved to {}".format(model_out_path))
 
