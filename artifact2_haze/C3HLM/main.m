@@ -4,6 +4,7 @@
 %   - accepts bmp/png/jpg/jpeg/tif inputs, not only bmp
 %   - writes each result to output_dir as PNG instead of displaying it and pausing
 %   - skips non-RGB images with a warning; prints progress and timing
+%   - optionally downscales large images (max_size) so WLS / superpixels fit in memory
 % The algorithm itself (CCCBLSHL.m and helpers) is unchanged.
 
 clear; close all
@@ -12,6 +13,7 @@ clear; close all
 input_dir    = fullfile('image', '11_Images');   % folder of input images
 output_dir   = 'results';                        % created if missing
 show_figures = false;                            % true = also show input/output side by side
+max_size     = 2048;                             % longest side in pixels; larger images are downscaled (0 = off)
 % ------------------------------------------------------------------------
 
 if ~isfolder(input_dir)
@@ -41,6 +43,14 @@ for i_img = 1:numel(listing)
     if size(Input, 3) ~= 3
         warning('Skipping %s: not a 3-channel RGB image', listing(i_img).name);
         continue
+    end
+
+    % Downscale large images (e.g. 20 MP photos): the WLS solve (A\b) has one unknown per pixel
+    % and runs out of memory at full resolution. Same limit as USUIR eval.py --max_size.
+    if max_size > 0 && max(size(Input, 1:2)) > max_size
+        old_size = size(Input, 1:2);
+        Input = imresize(Input, max_size / max(old_size));
+        fprintf('  resized %dx%d -> %dx%d\n', old_size(2), old_size(1), size(Input, 2), size(Input, 1));
     end
 
     t_img = tic;

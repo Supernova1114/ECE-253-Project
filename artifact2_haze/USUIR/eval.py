@@ -20,6 +20,9 @@ parser.add_argument('--data_test', type=str, default='../Dataset/UIE/UIEBD/test/
 parser.add_argument('--label_test', type=str, default=None)
 parser.add_argument('--model', default='final_weight/UIEBD_final.pth', help='Pretrained base model')
 parser.add_argument('--output_folder', type=str, default='results/predict/')
+# ECE 253 change: downscale large inputs so they fit in GPU memory (0 = always full resolution)
+parser.add_argument('--max_size', type=int, default=2048,
+                    help='resize so the longest side is at most this many pixels (0 disables)')
 
 opt = parser.parse_args()
 if opt.label_test is None:
@@ -58,6 +61,15 @@ def eval():
             print(name)
 
         input = input.to(device)
+
+        # ECE 253 change: full-resolution 20 MP photos run out of GPU memory; downscale (keeps aspect ratio)
+        h, w = input.shape[-2:]
+        if opt.max_size > 0 and max(h, w) > opt.max_size:
+            scale = opt.max_size / max(h, w)
+            input = torch.nn.functional.interpolate(input, size=(round(h * scale), round(w * scale)),
+                                                    mode='bicubic', antialias=True, align_corners=False)
+            input = input.clamp(0, 1)
+            print('  resized {}x{} -> {}x{}'.format(w, h, input.shape[-1], input.shape[-2]))
 
         with torch.no_grad():
             j_out, t_out = model(input)
