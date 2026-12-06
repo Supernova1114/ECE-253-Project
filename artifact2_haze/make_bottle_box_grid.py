@@ -1,0 +1,181 @@
+"""Comparison grid of the bottle images with boxes drawn on them: Original / C3HLM / USUIR (rows).
+
+Each image gets three box sets (YOLO txt files, matched by file name):
+    green      = ground truth  (original/custom_bottle_dataset/annotations/)
+    orange     = Opus 5.5      (<row dataset>/opus5.5_predictions/)
+    light blue = Gemini 4 Neon (<row dataset>/gemini4_neon_predictions/)
+Ground truth is the same for every row; predictions come from each row's own folder.
+Boxes are drawn on the output grid only; the source images are never modified.
+Under each image, one line per model: precision, recall, F1 against ground truth and mean IoU of the matches
+(IoU >= 0.5, see box_metrics.py). On the C3HLM and USUIR rows, the F1 is followed by its change in F1 points vs the
+same model's F1 on the Original image: F1_enhanced - F1_original (e.g. 0.57 -> 0.86 shows +0.29).
+Turn off with --no-stats.
+
+Usage:
+    python make_bottle_box_grid.py                                  # all 26 images, 6 columns per block
+    python make_bottle_box_grid.py --images MICR0001 MICR0005 MICR0012
+    python make_bottle_box_grid.py --cols 4 --cell 400 --out my_grid.png
+"""
+import argparse
+import os
+
+from PIL import Image, ImageDraw, ImageFont
+
+from box_metrics import IOU_THRESH, match, read_boxes, summarize
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, 'dataset_images')
+GT_DIR = os.path.join(DATA, 'original', 'custom_bottle_dataset', 'annotations')
+
+# (row label, dataset folder, image subfolder)
+ROWS = [
+    ('Original', os.path.join(DATA, 'original', 'custom_bottle_dataset'), 'images'),
+    ('C3HLM\n2024\n(classical)', os.path.join(DATA, 'c3hlm_results', 'custom_bottle_dataset'), 'results'),
+    ('USUIR\n2022\n(learned)', os.path.join(DATA, 'usuir_results', 'custom_bottle_dataset'), 'J'),
+]
+# (legend name, label folder or None for ground truth, color)
+BOXES = [
+    ('Ground truth', None, (0, 200, 0)),
+    ('Opus 5.5', 'opus5.5_predictions', (255, 140, 0)),
+    ('Gemini 4 Neon', 'gemini4_neon_predictions', (100, 200, 255)),
+]
+EXTS = ('.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff')
+
+
+def find_image(folder, stem):
+    for f in sorted(os.listdir(folder)):
+        name, ext = os.path.splitext(f)
+        if name == stem and ext.lower() in EXTS:
+            return os.path.join(folder, f)
+    raise FileNotFoundError(f'No image named {stem}.* in {folder}')
+
+
+def load_font(size, bold=True):
+    for name in (('DejaVuSans-Bold.ttf',) if bold else ()) + ('DejaVuSans.ttf', 'Arial.ttf'):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            pass
+    return ImageFont.load_default(size=size)
+
+
+def render_cell(img_path, label_paths, w, h, line_w):
+    """Downscaled copy of the image with every box set drawn on it (the file on disk is untouched)."""
+    with Image.open(img_path) as src:
+        img = src.convert('RGB').resize((w, h), Image.LANCZOS)
+    draw = ImageDraw.Draw(img)
+    for path, color in label_paths:
+        for cx, cy, bw, bh in read_boxes(path):
+            x0, y0 = (cx - bw / 2) * w, (cy - bh / 2) * h
+            x1, y1 = (cx + bw / 2) * w, (cy + bh / 2) * h
+            draw.rectangle((x0, y0, x1, y1), outline=color, width=line_w)
+    return img
+
+
+def fmt(value, denom):
+    """Two-decimal score, or '-' when it is undefined (zero denominator)."""
+    return f'{value:.2f}' if denom else '-'
+
+
+def f1_change(f1, base):
+    """' (+0.29)' style change in F1 points vs the Original row, colored green/red by sign."""
+    if base is None:
+        return '', 'black'
+    d = f1 - base
+    if abs(d) < 0.005:
+        return ' (\u00b10.00)', 'gray'
+    return f' ({d:+.2f})', (0, 130, 50) if d > 0 else (200, 30, 30)
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Bottle grid with ground-truth / Opus / Gemini boxes')
+    parser.add_argument('--images', nargs='+', default=None,
+                        help='image names without extension (default: every image in the original images folder)')
+    parser.add_argument('--cols', type=int, default=6, help='images per block; blocks are stacked vertically')
+    parser.add_argument('--cell', type=int, default=300, help='height of each image cell in pixels')
+    parser.add_argument('--no-stats', action='store_true', help='hide the per-image P/R/F1/IoU lines')
+    parser.add_argument('--out', default=os.path.join(DATA, 'bottle_box_grid.png'), help='output PNG path')
+    opt = parser.parse_args()
+
+    stems = opt.images or sorted(os.path.splitext(f)[0] for f in os.listdir(os.path.join(ROWS[0][1], ROWS[0][2]))
+                                 if f.lower().endswith(EXTS))
+    cell, pad = opt.cell, 10
+    font = load_font(max(14, cell // 12))
+    line_w = max(2, cell // 100)
+    label_w = cell // 2 + 40
+    header_h = cell // 8 + 10
+    legend_h = header_h
+    small_px = max(10, cell // 19)
+    small = load_font(small_px, bold=False)
+    line_h = small_px + 6
+    stats_h = 0 if opt.no_stats else line_h * (len(BOXES) - 1) + 6
+    row_h = cell + stats_h + pad
+
+    # Cell width from the original image's aspect ratio
+    widths = {}
+    for s in stems:
+        with Image.open(find_image(os.path.join(ROWS[0][1], ROWS[0][2]), s)) as img:
+            widths[s] = round(cell * img.width / img.height)
+
+    blocks = [stems[i:i + opt.cols] for i in range(0, len(stems), opt.cols)]
+    block_h = header_h + len(ROWS) * row_h
+    width = label_w + pad + max(sum(widths[s] + pad for s in b) for b in blocks)
+    height = legend_h + len(blocks) * (block_h + pad) + pad
+    grid = Image.new('RGB', (width, height), 'white')
+    draw = ImageDraw.Draw(grid)
+
+    # Legend
+    x = label_w + pad
+    for name, _, color in BOXES:
+        sq = legend_h // 2
+        y0 = (legend_h - sq) // 2
+        draw.rectangle((x, y0, x + sq, y0 + sq), outline=color, width=line_w + 1)
+        x += sq + 8
+        draw.text((x, legend_h // 2), name, fill='black', font=font, anchor='lm')
+        x += draw.textlength(name, font=font) + 40
+
+    for b, block in enumerate(blocks):
+        top = legend_h + b * (block_h + pad)
+        col_x, cx = [], label_w + pad
+        for s in block:
+            col_x.append(cx)
+            cx += widths[s] + pad
+        for c, s in enumerate(block):
+            draw.text((col_x[c] + widths[s] // 2, top + header_h // 2), s, fill='black', font=font, anchor='mm')
+        base_f1 = {}  # (image, model) -> F1 on the Original row
+        for r, (label, ds, sub) in enumerate(ROWS):
+            y = top + header_h + r * row_h
+            draw.multiline_text((label_w // 2, y + cell // 2), label, fill='black', font=font,
+                                anchor='mm', align='center')
+            for c, s in enumerate(block):
+                label_paths = [(os.path.join(folder and os.path.join(ds, folder) or GT_DIR, s + '.txt'), color)
+                               for _, folder, color in BOXES]
+                grid.paste(render_cell(find_image(os.path.join(ds, sub), s), label_paths,
+                                       widths[s], cell, line_w), (col_x[c], y))
+                if opt.no_stats:
+                    continue
+                gt = read_boxes(label_paths[0][0])
+                for k, ((name, _, color), (path, _)) in enumerate(zip(BOXES[1:], label_paths[1:])):
+                    m = summarize(*match(gt, read_boxes(path), IOU_THRESH))
+                    if r == 0:
+                        base_f1[(s, name)] = m['f1']
+                    ly = y + cell + 4 + k * line_h
+                    tx = col_x[c] + line_h
+                    draw.rectangle((col_x[c], ly + 2, col_x[c] + line_h - 6, ly + line_h - 4), fill=color)
+                    # segments: (text, color); F1 change vs the Original row is colored by sign
+                    segs = [(f"{name.split()[0]}  P {fmt(m['precision'], m['tp'] + m['fp'])}  "
+                             f"R {fmt(m['recall'], m['tp'] + m['fn'])}  F1 {m['f1']:.2f}", 'black')]
+                    if r > 0:
+                        segs.append(f1_change(m['f1'], base_f1.get((s, name))))
+                    segs.append((f"  IoU {fmt(m['mean_iou'], m['tp'])}", 'black'))
+                    for text, fill in segs:
+                        draw.text((tx, ly), text, fill=fill, font=small)
+                        tx += draw.textlength(text, font=small)
+
+    os.makedirs(os.path.dirname(os.path.abspath(opt.out)), exist_ok=True)
+    grid.save(opt.out)
+    print(f'Saved {opt.out} ({width}x{height})')
+
+
+if __name__ == '__main__':
+    main()

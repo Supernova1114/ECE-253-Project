@@ -1,0 +1,33 @@
+Ultralytics 8.4.228 🚀 Python-3.12.3 torch-2.14.1+cu130 CUDA:0 (NVIDIA GeForce RTX 5070 Ti Laptop GPU, 11774MiB)
+YOLO11x summary (fused): 190 layers, 56,919,424 parameters, 0 gradients, 195.3 GFLOPs
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 5557.1±662.5 MB/s, size: 5625.7 KB)
+[K[34m[1mval: [0mScanning /home/cameron/workspaces/ECE-253-Project/artifact2_haze/dataset_images/original/custom_bottle_dataset/labels.cache... 26 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 26/26 4.2Mit/s 0.0s
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 14% ━╸────────── 1/7 5.1s/it 1.5s<30.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 28% ━━━───────── 2/7 1.4s/it 2.1s<7.0s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 42% ━━━━━─────── 3/7 1.0s/it 2.7s<4.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 57% ━━━━━━╸───── 4/7 1.3it/s 3.2s<2.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 71% ━━━━━━━━╸─── 5/7 1.4it/s 3.8s<1.4s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 85% ━━━━━━━━━━── 6/7 1.6it/s 4.3s<0.6s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 7/7 1.5it/s 4.6s
+                   all         26         87      0.333      0.368      0.214      0.103
+                bottle         26         87      0.333      0.368      0.214      0.103
+Speed: 2.9ms preprocess, 118.4ms inference, 0.0ms loss, 3.2ms postprocess per image
+Saving /home/cameron/workspaces/ECE-253-Project/artifact2_haze/yolo_runs/original/predictions.json...
+
+Evaluating faster-coco-eval mAP...
+Evaluate annotation type *bbox*
+COCOeval_opt.evaluate() finished...
+DONE (t=0.03s).
+Accumulating evaluation results...
+COCOeval_opt.accumulate() finished...
+DONE (t=0.00s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.103
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.214
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.084
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = -1.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = -1.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.103
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.136
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.202
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.206
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = -1.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = -1.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.206
+ Average Recall     (AR) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.368
+ Average Recall     (AR) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.184
+Results saved to [1m/home/cameron/workspaces/ECE-253-Project/artifact2_haze/yolo_runs/original[0m
+💡 Learn more at https://docs.ultralytics.com/modes/val
