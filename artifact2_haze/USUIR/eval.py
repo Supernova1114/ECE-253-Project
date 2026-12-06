@@ -23,6 +23,9 @@ parser.add_argument('--output_folder', type=str, default='results/predict/')
 # ECE 253 change: downscale large inputs so they fit in GPU memory (0 = always full resolution)
 parser.add_argument('--max_size', type=int, default=2048,
                     help='resize so the longest side is at most this many pixels (0 disables)')
+# ECE 253 change: save outputs at the input's original size (so annotations on the originals line up)
+parser.add_argument('--keep_size', action=argparse.BooleanOptionalAction, default=True,
+                    help='resize outputs back to the original image size (--no-keep_size keeps max_size outputs)')
 
 opt = parser.parse_args()
 if opt.label_test is None:
@@ -75,12 +78,21 @@ def eval():
             j_out, t_out = model(input)
             a_out = get_A(input).to(device)
 
+            # ECE 253 change: upscale J/T/A back to the original resolution after a max_size downscale
+            if opt.keep_size and tuple(j_out.shape[-2:]) != (h, w):
+                j_out, t_out, a_out = (torch.nn.functional.interpolate(x, size=(h, w), mode='bicubic',
+                                                                       align_corners=False)
+                                       for x in (j_out, t_out, a_out))
+                print('  output resized back to {}x{}'.format(w, h))
+
             j_out_np = np.clip(torch_to_np(j_out), 0, 1)
             t_out_np = np.clip(torch_to_np(t_out), 0, 1)
             a_out_np = np.clip(torch_to_np(a_out), 0, 1)
-            my_save_image(name[0], j_out_np, opt.output_folder + 'J/')
-            my_save_image(name[0], t_out_np, opt.output_folder + 'T/')
-            my_save_image(name[0], a_out_np, opt.output_folder + 'A/')
+            # ECE 253 change: always save lossless PNG (saving as .jpg used lossy JPEG quality 75)
+            out_name = os.path.splitext(name[0])[0] + '.png'
+            my_save_image(out_name, j_out_np, opt.output_folder + 'J/')
+            my_save_image(out_name, t_out_np, opt.output_folder + 'T/')
+            my_save_image(out_name, a_out_np, opt.output_folder + 'A/')
 
 eval()
 
