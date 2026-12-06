@@ -29,25 +29,29 @@ Requires the Image Processing Toolbox (`superpixels`, `imadjust`, `makecform`) a
 Learning Toolbox (`kmeans`, `quantile`). A UCSD MATLAB license includes both.
 
 1. Go to <https://matlab.mathworks.com> and sign in with your UCSD account.
-2. In the **Files** panel, upload the `artifact2_haze/C3HLM/` folder: `main.m`, `CCCBLSHL.m`,
+2. In the **Files** panel, upload the C3HLM code files to the top level of MATLAB Drive: `main.m`, `CCCBLSHL.m`,
    `estimate_airlight.m`, `wls_optimization.m`, `Grayscale_remapping.m`.
-3. Inside `C3HLM/`, create `image/` and upload the input folder into it, e.g.
-   `artifact2_haze/dataset_images/original/` → `C3HLM/image/original/`.
-4. Open `main.m` and edit the settings block at the top:
-   ```matlab
-   input_dir    = fullfile('image', 'original');  % folder you uploaded in step 3
-   output_dir   = 'results';                      % created automatically
-   show_figures = false;                          % true = also show input/output side by side
+3. At the same top level, create an `images/` folder and upload the input images into it. Subfolders are fine,
+   e.g. `artifact2_haze/dataset_images/original/custom_dataset/` → `images/custom_dataset/`.
    ```
-5. Make `C3HLM` the current folder (double-click it in the Files panel), then in the Command Window run:
+   MATLAB Drive/
+     main.m, CCCBLSHL.m, estimate_airlight.m, wls_optimization.m, Grayscale_remapping.m
+     images/      input images (subfolders allowed)
+     results/     created automatically
+   ```
+4. Optional: edit the settings block at the top of `main.m` (`max_size = 2048` downscales larger images so
+   they fit in memory; `show_figures = true` also shows input/output side by side).
+5. In the Command Window run:
    ```matlab
    main
    ```
-   Each image's progress and time is printed. Results are saved as `results/<name>.png`.
+   Each image's progress and time is printed. Results are saved as `results/<name>.png`, with the same
+   subfolders as `images/` (e.g. `images/custom_dataset/x.jpg` → `results/custom_dataset/x.png`).
+   `images/` and `results/` are found next to `main.m`, so it works whatever the current folder is.
 6. Right-click `results` → **Download**, and copy the images into `artifact2_haze/dataset_images/c3hlm_results/`.
 
-Notes: inputs can be `.bmp/.png/.jpg/.jpeg/.tif`. Non-RGB images are skipped with a warning. Each image runs
-k-means with 2000 clusters, so expect several seconds or more per image.
+Notes: inputs can be `.bmp/.png/.jpg/.jpeg/.tif` (any letter case). Non-RGB images are skipped with a warning.
+Each image runs k-means with 2000 clusters, so expect several seconds or more per image (longer for 2048 px images).
 
 ### USUIR (Python)
 
