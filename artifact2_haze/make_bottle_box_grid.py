@@ -7,14 +7,16 @@ Each image gets three box sets (YOLO txt files, matched by file name):
 Ground truth is the same for every row; predictions come from each row's own folder.
 Boxes are drawn on the output grid only; the source images are never modified.
 Under each image, one line per model: precision, recall, F1 against ground truth and mean IoU of the matches
-(IoU >= 0.5, see box_metrics.py). On the C3HLM and USUIR rows, the F1 is followed by its change in F1 points vs the
-same model's F1 on the Original image: F1_enhanced - F1_original (e.g. 0.57 -> 0.86 shows +0.29).
+(IoU >= 0.5 by default, --iou to change; see box_metrics.py). On the C3HLM and USUIR rows, the F1 is followed by its change in F1 points vs the
+same model's F1 on the Original image: F1_enhanced - F1_original (e.g. 0.57 -> 0.86 shows +0.29), and the IoU
+likewise. IoU is undefined ('-') when no box matched; its change then shows n/a.
 Turn off with --no-stats.
 
 Usage:
     python make_bottle_box_grid.py                                  # all 26 images, 6 columns per block
     python make_bottle_box_grid.py --images MICR0001 MICR0005 MICR0012
     python make_bottle_box_grid.py --cols 4 --cell 400 --out my_grid.png
+    python make_bottle_box_grid.py --iou 0.3 --out dataset_images/bottle_box_grid_iou0.3.png
 """
 import argparse
 import os
@@ -77,11 +79,14 @@ def fmt(value, denom):
     return f'{value:.2f}' if denom else '-'
 
 
-def f1_change(f1, base):
-    """' (+0.29)' style change in F1 points vs the Original row, colored green/red by sign."""
-    if base is None:
+def point_change(value, base):
+    """' (+0.29)' style change in points vs the Original row, colored green/red by sign.
+    value/base of None = undefined (e.g. IoU with no matched boxes): no change is shown, or ' (n/a)'."""
+    if base is None and value is None:
         return '', 'black'
-    d = f1 - base
+    if base is None or value is None:
+        return ' (n/a)', 'gray'
+    d = value - base
     if abs(d) < 0.005:
         return ' (\u00b10.00)', 'gray'
     return f' ({d:+.2f})', (0, 130, 50) if d > 0 else (200, 30, 30)
@@ -93,6 +98,7 @@ def main():
                         help='image names without extension (default: every image in the original images folder)')
     parser.add_argument('--cols', type=int, default=6, help='images per block; blocks are stacked vertically')
     parser.add_argument('--cell', type=int, default=300, help='height of each image cell in pixels')
+    parser.add_argument('--iou', type=float, default=IOU_THRESH, help='IoU needed for a box to count as a match')
     parser.add_argument('--no-stats', action='store_true', help='hide the per-image P/R/F1/IoU lines')
     parser.add_argument('--out', default=os.path.join(DATA, 'bottle_box_grid.png'), help='output PNG path')
     opt = parser.parse_args()
@@ -105,11 +111,6 @@ def main():
     label_w = cell // 2 + 40
     header_h = cell // 8 + 10
     legend_h = header_h
-    small_px = max(10, cell // 19)
-    small = load_font(small_px, bold=False)
-    line_h = small_px + 6
-    stats_h = 0 if opt.no_stats else line_h * (len(BOXES) - 1) + 6
-    row_h = cell + stats_h + pad
 
     # Cell width from the original image's aspect ratio
     widths = {}
@@ -117,9 +118,29 @@ def main():
         with Image.open(find_image(os.path.join(ROWS[0][1], ROWS[0][2]), s)) as img:
             widths[s] = round(cell * img.width / img.height)
 
+    # Stats font: largest size (up to cell/19) at which the longest possible stats line fits the narrowest cell
+    longest = max((n.split()[0] for n, _, _ in BOXES[1:]), key=len) + \
+        '  P 0.00  R 0.00  F1 0.00 (+0.00)  IoU 0.00 (+0.00)'
+    small_px = max(8, cell // 19)
+    while small_px > 8:
+        small = load_font(small_px, bold=False)
+        if small_px + 6 + small.getlength(longest) <= min(widths.values()):
+            break
+        small_px -= 1
+    small = load_font(small_px, bold=False)
+    line_h = small_px + 6
+    stats_h = 0 if opt.no_stats else line_h * (len(BOXES) - 1) + 6
+    row_h = cell + stats_h + pad
+
     blocks = [stems[i:i + opt.cols] for i in range(0, len(stems), opt.cols)]
     block_h = header_h + len(ROWS) * row_h
     width = label_w + pad + max(sum(widths[s] + pad for s in b) for b in blocks)
+    # make room for the legend (boxes + names + IoU note) when there are only a few columns
+    measure = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+    legend_w = sum(legend_h // 2 + 8 + measure.textlength(n, font=font) + 40 for n, _, _ in BOXES)
+    if not opt.no_stats:
+        legend_w += measure.textlength(f'(match = IoU \u2265 {opt.iou:g})', font=font)
+    width = max(width, round(label_w + pad + legend_w + pad))
     height = legend_h + len(blocks) * (block_h + pad) + pad
     grid = Image.new('RGB', (width, height), 'white')
     draw = ImageDraw.Draw(grid)
@@ -133,6 +154,8 @@ def main():
         x += sq + 8
         draw.text((x, legend_h // 2), name, fill='black', font=font, anchor='lm')
         x += draw.textlength(name, font=font) + 40
+    if not opt.no_stats:
+        draw.text((x, legend_h // 2), f'(match = IoU \u2265 {opt.iou:g})', fill='black', font=font, anchor='lm')
 
     for b, block in enumerate(blocks):
         top = legend_h + b * (block_h + pad)
@@ -142,7 +165,7 @@ def main():
             cx += widths[s] + pad
         for c, s in enumerate(block):
             draw.text((col_x[c] + widths[s] // 2, top + header_h // 2), s, fill='black', font=font, anchor='mm')
-        base_f1 = {}  # (image, model) -> F1 on the Original row
+        base = {}  # (image, model) -> (F1, mean IoU or None) on the Original row
         for r, (label, ds, sub) in enumerate(ROWS):
             y = top + header_h + r * row_h
             draw.multiline_text((label_w // 2, y + cell // 2), label, fill='black', font=font,
@@ -156,18 +179,22 @@ def main():
                     continue
                 gt = read_boxes(label_paths[0][0])
                 for k, ((name, _, color), (path, _)) in enumerate(zip(BOXES[1:], label_paths[1:])):
-                    m = summarize(*match(gt, read_boxes(path), IOU_THRESH))
+                    m = summarize(*match(gt, read_boxes(path), opt.iou))
+                    miou = m['mean_iou'] if m['tp'] else None
                     if r == 0:
-                        base_f1[(s, name)] = m['f1']
+                        base[(s, name)] = (m['f1'], miou)
+                    b_f1, b_iou = base.get((s, name), (None, None))
                     ly = y + cell + 4 + k * line_h
                     tx = col_x[c] + line_h
                     draw.rectangle((col_x[c], ly + 2, col_x[c] + line_h - 6, ly + line_h - 4), fill=color)
-                    # segments: (text, color); F1 change vs the Original row is colored by sign
+                    # segments: (text, color); F1 / IoU changes vs the Original row are colored by sign
                     segs = [(f"{name.split()[0]}  P {fmt(m['precision'], m['tp'] + m['fp'])}  "
                              f"R {fmt(m['recall'], m['tp'] + m['fn'])}  F1 {m['f1']:.2f}", 'black')]
                     if r > 0:
-                        segs.append(f1_change(m['f1'], base_f1.get((s, name))))
+                        segs.append(point_change(m['f1'], b_f1))
                     segs.append((f"  IoU {fmt(m['mean_iou'], m['tp'])}", 'black'))
+                    if r > 0:
+                        segs.append(point_change(miou, b_iou))
                     for text, fill in segs:
                         draw.text((tx, ly), text, fill=fill, font=small)
                         tx += draw.textlength(text, font=small)
