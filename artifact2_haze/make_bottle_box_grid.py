@@ -1,22 +1,26 @@
-"""Comparison grid of the bottle images with boxes drawn on them: Original / C3HLM / USUIR (rows).
+"""Comparison grids of the bottle images with boxes drawn on them. Row 1 = Original, rows 2-3 = one --set:
+    c3hlm_usuir   C3HLM / USUIR
+    uiec2_ancuti  UIEC^2-Net / Ancuti fusion
+    msr_zerodce   Adaptive MSR / Modified Zero-DCE
 
-Each image gets three box sets (YOLO txt files, matched by file name):
+Each image gets four box sets (YOLO txt files, matched by file name):
     green      = ground truth  (original/custom_bottle_dataset/annotations/)
     orange     = Opus 5.5      (<row dataset>/opus5.5_predictions/)
     light blue = Gemini 4 Neon (<row dataset>/gemini4_neon_predictions/)
+    magenta    = RF-DETR       (<row dataset>/rf_detr_predictions/)
 Ground truth is the same for every row; predictions come from each row's own folder.
 Boxes are drawn on the output grid only; the source images are never modified.
 Under each image, one line per model: precision, recall, F1 against ground truth and mean IoU of the matches
-(IoU >= 0.5 by default, --iou to change; see box_metrics.py). On the C3HLM and USUIR rows, the F1 is followed by its change in F1 points vs the
+(IoU >= 0.5 by default, --iou to change; see box_metrics.py). On the enhanced rows, the F1 is followed by its change in F1 points vs the
 same model's F1 on the Original image: F1_enhanced - F1_original (e.g. 0.57 -> 0.86 shows +0.29), and the IoU
 likewise. IoU is undefined ('-') when no box matched; its change then shows n/a.
 Turn off with --no-stats.
 
 Usage:
-    python make_bottle_box_grid.py                                  # all 26 images, 6 columns per block
-    python make_bottle_box_grid.py --images MICR0001 MICR0005 MICR0012
-    python make_bottle_box_grid.py --cols 4 --cell 400 --out my_grid.png
-    python make_bottle_box_grid.py --iou 0.3 --out dataset_images/bottle_box_grid_iou0.3.png
+    python make_bottle_box_grid.py                     # all three grids -> dataset_images/bottle_box_grid_<set>.png
+    python make_bottle_box_grid.py --iou 0.3           # same, looser matching -> ..._<set>_iou0.3.png
+    python make_bottle_box_grid.py --set uiec2_ancuti --images MICR0001 MICR0005 --out my_grid.png
+    python make_bottle_box_grid.py --cols 4 --cell 400
 """
 import argparse
 import os
@@ -29,17 +33,32 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, 'dataset_images')
 GT_DIR = os.path.join(DATA, 'original', 'custom_bottle_dataset', 'annotations')
 
-# (row label, dataset folder, image subfolder)
-ROWS = [
-    ('Original', os.path.join(DATA, 'original', 'custom_bottle_dataset'), 'images'),
-    ('C3HLM\n2024\n(classical)', os.path.join(DATA, 'c3hlm_results', 'custom_bottle_dataset'), 'results'),
-    ('USUIR\n2022\n(learned)', os.path.join(DATA, 'usuir_results', 'custom_bottle_dataset'), 'J'),
-]
+# Row sets: (row label, dataset folder holding the prediction folders, image subfolder).
+# Row 1 of every set is the original image; enhanced rows are compared against it.
+ORIGINAL = ('Original', os.path.join(DATA, 'original', 'custom_bottle_dataset'), 'images')
+SETS = {
+    'c3hlm_usuir': [
+        ORIGINAL,
+        ('C3HLM\n2024\n(classical)', os.path.join(DATA, 'c3hlm_results', 'custom_bottle_dataset'), 'results'),
+        ('USUIR\n2022\n(learned)', os.path.join(DATA, 'usuir_results', 'custom_bottle_dataset'), 'J'),
+    ],
+    'uiec2_ancuti': [
+        ORIGINAL,
+        ('UIEC\u00b2-Net\n2021\n(learned)', os.path.join(DATA, 'uiec2_results'), 'images'),
+        ('Ancuti\nfusion 2018\n(classical)', os.path.join(DATA, 'ancuti_results'), 'images'),
+    ],
+    'msr_zerodce': [
+        ORIGINAL,
+        ('Adaptive\nMSR 1997\n(classical)', os.path.join(DATA, 'adaptive_msr_results'), 'images'),
+        ('Modified\nZero-DCE\n2020\n(learned)', os.path.join(DATA, 'modified_zero_dce_results'), 'images'),
+    ],
+}
 # (legend name, label folder or None for ground truth, color)
 BOXES = [
     ('Ground truth', None, (0, 200, 0)),
     ('Opus 5.5', 'opus5.5_predictions', (255, 140, 0)),
     ('Gemini 4 Neon', 'gemini4_neon_predictions', (100, 200, 255)),
+    ('RF-DETR', 'rf_detr_predictions', (220, 40, 220)),
 ]
 EXTS = ('.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff')
 
@@ -93,16 +112,27 @@ def point_change(value, base):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Bottle grid with ground-truth / Opus / Gemini boxes')
+    parser = argparse.ArgumentParser(description='Bottle grid with ground-truth / Opus / Gemini / RF-DETR boxes')
     parser.add_argument('--images', nargs='+', default=None,
                         help='image names without extension (default: every image in the original images folder)')
     parser.add_argument('--cols', type=int, default=6, help='images per block; blocks are stacked vertically')
     parser.add_argument('--cell', type=int, default=300, help='height of each image cell in pixels')
     parser.add_argument('--iou', type=float, default=IOU_THRESH, help='IoU needed for a box to count as a match')
     parser.add_argument('--no-stats', action='store_true', help='hide the per-image P/R/F1/IoU lines')
-    parser.add_argument('--out', default=os.path.join(DATA, 'bottle_box_grid.png'), help='output PNG path')
+    parser.add_argument('--set', choices=list(SETS) + ['all'], default='all',
+                        help='which methods to show in rows 2-3 (default: all three grids)')
+    parser.add_argument('--out', default=None,
+                        help='output PNG path (single --set only; default dataset_images/bottle_box_grid_<set>[_iou<x>].png)')
     opt = parser.parse_args()
+    names = list(SETS) if opt.set == 'all' else [opt.set]
+    if opt.out and len(names) > 1:
+        parser.error('--out needs a single --set')
+    for name in names:
+        suffix = '' if opt.iou == IOU_THRESH else f'_iou{opt.iou:g}'
+        make_grid(opt, SETS[name], opt.out or os.path.join(DATA, f'bottle_box_grid_{name}{suffix}.png'))
 
+
+def make_grid(opt, ROWS, out):
     stems = opt.images or sorted(os.path.splitext(f)[0] for f in os.listdir(os.path.join(ROWS[0][1], ROWS[0][2]))
                                  if f.lower().endswith(EXTS))
     cell, pad = opt.cell, 10
@@ -199,9 +229,9 @@ def main():
                         draw.text((tx, ly), text, fill=fill, font=small)
                         tx += draw.textlength(text, font=small)
 
-    os.makedirs(os.path.dirname(os.path.abspath(opt.out)), exist_ok=True)
-    grid.save(opt.out)
-    print(f'Saved {opt.out} ({width}x{height})')
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    grid.save(out)
+    print(f'Saved {out} ({width}x{height})')
 
 
 if __name__ == '__main__':
