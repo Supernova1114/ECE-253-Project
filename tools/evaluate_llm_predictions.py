@@ -19,9 +19,9 @@ import matplotlib.pyplot as plt
 
 from box_metrics import match, read_boxes, summarize
 
-# Data (dataset_images/) and results (llm_eval/) live in <repo>/artifact2_haze/
-BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'artifact2_haze')
-DATA = os.path.join(BASE, 'dataset_images')
+# Data (detection_results/) and results (evaluation/llm_eval/) live in the repo root
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(BASE, 'detection_results')
 GT_DIR = os.path.join(DATA, 'original', 'custom_bottle_dataset', 'annotations')
 # (name, folder holding the prediction folders)
 DATASETS = [
@@ -69,7 +69,7 @@ def evaluate(thresh):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--iou', type=float, default=0.5, help='IoU threshold for a match')
-    parser.add_argument('--out', default=os.path.join(BASE, 'llm_eval'), help='output folder')
+    parser.add_argument('--out', default=os.path.join(BASE, 'evaluation', 'llm_eval'), help='output folder')
     opt = parser.parse_args()
     os.makedirs(opt.out, exist_ok=True)
     rows, n_img = evaluate(opt.iou)

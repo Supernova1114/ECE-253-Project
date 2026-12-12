@@ -6,8 +6,8 @@ Keys:  Right / Left arrow (or d / a)  next / previous image
 
 Usage (from the repo root):
     python tools/annotation_visualizer.py                     # original bottle images
-    python tools/annotation_visualizer.py --images artifact2_haze/dataset_images/c3hlm_results/custom_bottle_dataset/results
-    python tools/annotation_visualizer.py --images artifact2_haze/dataset_images/usuir_results/custom_bottle_dataset/J
+    python tools/annotation_visualizer.py --images detection_results/c3hlm_results/custom_bottle_dataset/results
+    python tools/annotation_visualizer.py --images detection_results/usuir_results/custom_bottle_dataset/J
 
 Labels are YOLO txt files (class x_center y_center width height, normalized 0-1) matched to images by
 file name without extension, so the same labels work for the original and the dehazed versions.
@@ -18,9 +18,9 @@ import tkinter as tk
 
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 
-# Data (dataset_images/) and results (llm_eval/) live in <repo>/artifact2_haze/
-BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'artifact2_haze')
-BOTTLE = os.path.join(BASE, 'dataset_images', 'original', 'custom_bottle_dataset')
+# Data (detection_results/) and results (evaluation/llm_eval/) live in the repo root
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BOTTLE = os.path.join(BASE, 'detection_results', 'original', 'custom_bottle_dataset')
 EXTS = ('.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff')
 COLORS = ['#ff3030', '#30c0ff', '#40ff40', '#ffd030', '#ff40ff', '#ff8020']
 

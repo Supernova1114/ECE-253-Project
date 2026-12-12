@@ -1,3 +1,13 @@
 __pycache__/
 *.pt
 *.cache
+
+# Bottle photos and enhanced images are shared separately (see README "Data");
+# ground truth and prediction .txt files in detection_results/ are tracked.
+detection_results/**/*.png
+detection_results/**/*.jpg
+detection_results/**/*.JPG
+detection_results/**/*.jpeg
+detection_results/**/*.bmp
+detection_results/**/*.dng
+detection_results/**/*.DNG

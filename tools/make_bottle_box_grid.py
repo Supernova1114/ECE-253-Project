@@ -17,7 +17,7 @@ likewise. IoU is undefined ('-') when no box matched; its change then shows n/a.
 Turn off with --no-stats.
 
 Usage:
-    python tools/make_bottle_box_grid.py                     # all three grids -> artifact2_haze/dataset_images/bottle_box_grid_<set>.png
+    python tools/make_bottle_box_grid.py                     # all three grids -> detection_results/bottle_box_grid_<set>.png
     python tools/make_bottle_box_grid.py --iou 0.3           # same, looser matching -> ..._<set>_iou0.3.png
     python tools/make_bottle_box_grid.py --set uiec2_ancuti --images MICR0001 MICR0005 --out my_grid.png
     python tools/make_bottle_box_grid.py --cols 4 --cell 400
@@ -29,9 +29,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 from box_metrics import IOU_THRESH, match, read_boxes, summarize
 
-# Data (dataset_images/) and results (llm_eval/) live in <repo>/artifact2_haze/
-BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'artifact2_haze')
-DATA = os.path.join(BASE, 'dataset_images')
+# Data (detection_results/) and results (evaluation/llm_eval/) live in the repo root
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(BASE, 'detection_results')
 GT_DIR = os.path.join(DATA, 'original', 'custom_bottle_dataset', 'annotations')
 
 # Row sets: (row label, dataset folder holding the prediction folders, image subfolder).
@@ -123,7 +123,7 @@ def main():
     parser.add_argument('--set', choices=list(SETS) + ['all'], default='all',
                         help='which methods to show in rows 2-3 (default: all three grids)')
     parser.add_argument('--out', default=None,
-                        help='output PNG path (single --set only; default dataset_images/bottle_box_grid_<set>[_iou<x>].png)')
+                        help='output PNG path (single --set only; default detection_results/bottle_box_grid_<set>[_iou<x>].png)')
     opt = parser.parse_args()
     names = list(SETS) if opt.set == 'all' else [opt.set]
     if opt.out and len(names) > 1:

@@ -7,18 +7,18 @@ pyenv env (`pip install matplotlib pillow`):
 PYENV_VERSION=ECE253 python tools/<script>.py [options]
 ```
 
-Whatever the current folder, the scripts read data from and write results to `<repo>/artifact2_haze/`
-(`dataset_images/`, `llm_eval/`). Paths you pass yourself (`--src`, `--images`, `--labels`, `--out`) are relative to
-the current folder, so the examples below use `artifact2_haze/...`.
+Whatever the current folder, the scripts read data from and write results to the repo root
+(`detection_results/`, `evaluation/llm_eval/`). Paths you pass yourself (`--src`, `--images`, `--labels`, `--out`) are relative to
+the current folder, so run the examples from the repo root.
 
 | Script | Use case | Output (default) |
 |---|---|---|
 | `box_metrics.py` | Shared scoring library: matches predicted boxes to ground truth, computes P / R / F1 / mean IoU | – (imported) |
-| `evaluate_llm_predictions.py` | Dataset-level scores for every detector × enhancement method | `artifact2_haze/llm_eval/metrics_iou<x>.{csv,md,png}`, `artifact2_haze/llm_eval/f1_iou_<set>_iou<x>.png` |
-| `make_best_method_table.py` | Table image: best vs other method per artifact, by F1 change vs Original | `artifact2_haze/llm_eval/best_method_per_artifact_iou<x>.png` |
-| `make_bottle_box_grid.py` | Full grids of all 26 bottle photos with GT + predicted boxes and per-image scores | `artifact2_haze/dataset_images/bottle_box_grid_<set>.png` |
-| `make_bottle_box_slide.py` | 16:9 slide version of the grid: worst / random / best images | `artifact2_haze/dataset_images/bottle_box_slide_<set>.png` |
-| `make_image_grid.py` | Plain grid of photos (no boxes), e.g. the custom-dataset figure | `artifact2_haze/dataset_images/original_bottle_grid.png` |
+| `evaluate_llm_predictions.py` | Dataset-level scores for every detector × enhancement method | `evaluation/llm_eval/metrics_iou<x>.{csv,md,png}`, `evaluation/llm_eval/f1_iou_<set>_iou<x>.png` |
+| `make_best_method_table.py` | Table image: best vs other method per artifact, by F1 change vs Original | `evaluation/llm_eval/best_method_per_artifact_iou<x>.png` |
+| `make_bottle_box_grid.py` | Full grids of all 26 bottle photos with GT + predicted boxes and per-image scores | `detection_results/bottle_box_grid_<set>.png` |
+| `make_bottle_box_slide.py` | 16:9 slide version of the grid: worst / random / best images | `detection_results/bottle_box_slide_<set>.png` |
+| `make_image_grid.py` | Plain grid of photos (no boxes), e.g. the custom-dataset figure | `detection_results/original_bottle_grid.png` |
 | `annotation_visualizer.py` | Interactive viewer to check ground-truth or predicted boxes image by image | – (window) |
 
 Dependencies: `evaluate_llm_predictions.py`, `make_bottle_box_grid.py` and `make_bottle_box_slide.py` import
@@ -33,10 +33,10 @@ python tools/make_bottle_box_grid.py && python tools/make_bottle_box_slide.py &&
 
 ## Expected data layout
 
-All scripts find their data under `<repo>/artifact2_haze/dataset_images/`:
+All scripts find their data under `<repo>/detection_results/`:
 
 ```
-dataset_images/
+detection_results/
   original/custom_bottle_dataset/
     images/                     26 photos MICR*.JPG
     annotations/                ground truth, YOLO txt (class 0 = bottle) + classes.txt
@@ -85,7 +85,7 @@ python tools/evaluate_llm_predictions.py --iou 0.3    # looser matching
 | Option | Default | Meaning |
 |---|---|---|
 | `--iou` | 0.5 | IoU needed for a match |
-| `--out` | `artifact2_haze/llm_eval/` | output folder |
+| `--out` | `evaluation/llm_eval/` | output folder |
 
 Outputs:
 - `metrics_iou<x>.csv` / `.md`: TP, FP, FN, precision, recall, F1, mean IoU for every method × detector.
@@ -99,14 +99,14 @@ Table image for the report/slides: for each artifact, the better of its two meth
 for each detector (green = better, red = worse).
 
 ```bash
-python tools/make_best_method_table.py                # reads artifact2_haze/llm_eval/metrics_iou0.5.csv
-python tools/make_best_method_table.py --iou 0.3      # reads artifact2_haze/llm_eval/metrics_iou0.3.csv
+python tools/make_best_method_table.py                # reads evaluation/llm_eval/metrics_iou0.5.csv
+python tools/make_best_method_table.py --iou 0.3      # reads evaluation/llm_eval/metrics_iou0.3.csv
 ```
 
 | Option | Default | Meaning |
 |---|---|---|
 | `--iou` | 0.5 | which metrics CSV to read |
-| `--out` | `artifact2_haze/llm_eval/best_method_per_artifact_iou<x>.png` | output path |
+| `--out` | `evaluation/llm_eval/best_method_per_artifact_iou<x>.png` | output path |
 
 ## `make_bottle_box_grid.py`
 
@@ -133,7 +133,7 @@ python tools/make_bottle_box_grid.py --cols 4 --cell 400 --no-stats
 | `--cell` | 300 | height of each image cell in pixels (bigger = larger text) |
 | `--iou` | 0.5 | IoU needed for a match |
 | `--no-stats` | off | hide the per-image score lines |
-| `--out` | `artifact2_haze/dataset_images/bottle_box_grid_<set>.png` | output path (single `--set` only) |
+| `--out` | `detection_results/bottle_box_grid_<set>.png` | output path (single `--set` only) |
 
 The full grids are large (≈15 MB PNG each); use the slide version for presentations.
 
@@ -163,7 +163,7 @@ python tools/make_bottle_box_slide.py --cell 500                       # higher 
 | `--seed` | 0 | random seed for the middle columns |
 | `--iou` | 0.5 | IoU needed for a match |
 | `--cell` | 300 | image cell height in pixels |
-| `--out` | `artifact2_haze/dataset_images/bottle_box_slide_<set>.png` | output path (single `--set` only) |
+| `--out` | `detection_results/bottle_box_slide_<set>.png` | output path (single `--set` only) |
 
 ## `make_image_grid.py`
 
@@ -172,17 +172,17 @@ Plain tiled grid of photos with no labels or boxes, used for the custom-dataset 
 ```bash
 python tools/make_image_grid.py                                        # 5 × 2 of the first 10 originals
 python tools/make_image_grid.py --images MICR0001 MICR0003 MICR0007 --cols 3 --rows 1
-python tools/make_image_grid.py --src artifact2_haze/dataset_images/ancuti_results/images --out ancuti_grid.png
+python tools/make_image_grid.py --src detection_results/ancuti_results/images --out ancuti_grid.png
 ```
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--src` | `artifact2_haze/dataset_images/original/custom_bottle_dataset/images` | image folder |
+| `--src` | `detection_results/original/custom_bottle_dataset/images` | image folder |
 | `--images` | first `cols × rows` | image names without extension |
 | `--cols`, `--rows` | 5, 2 | grid size |
 | `--tile` | 800 | width of each image in pixels (height keeps the aspect ratio) |
 | `--gap` | 10 | white space between images in pixels (0 = none) |
-| `--out` | `artifact2_haze/dataset_images/original_bottle_grid.png` | output path |
+| `--out` | `detection_results/original_bottle_grid.png` | output path |
 
 ## `annotation_visualizer.py`
 
@@ -192,8 +192,8 @@ predictions on one method's images.
 ```bash
 python tools/annotation_visualizer.py                                  # original photos + ground truth
 python tools/annotation_visualizer.py \
-    --images artifact2_haze/dataset_images/c3hlm_results/custom_bottle_dataset/results \
-    --labels artifact2_haze/dataset_images/c3hlm_results/custom_bottle_dataset/gemini4_neon_predictions
+    --images detection_results/c3hlm_results/custom_bottle_dataset/results \
+    --labels detection_results/c3hlm_results/custom_bottle_dataset/gemini4_neon_predictions
 ```
 
 Keys: Right/Left or d/a = next/previous, Home/End = first/last, q/Esc = quit.
@@ -209,7 +209,7 @@ Keys: Right/Left or d/a = next/previous, Home/End = first/last, q/Esc = quit.
 ## Method code (not in this table)
 
 - `C3HLM/` is MATLAB (`main.m` batch runner); see the main `README.md` for running it on MATLAB Online.
-- `USUIR/` is the authors' PyTorch code. The two scripts we use, run from `artifact2_haze/USUIR/`:
+- `USUIR/` is the authors' PyTorch code. The two scripts we use, run from `USUIR/`:
   - `eval.py`: enhance a folder with a pretrained model (`--data_test`, `--model final_weight/UIEBD_final.pth`,
     `--output_folder`; writes `J/` enhanced, `T/` transmission, `A/` background light).
   - `measure.py`: PSNR/SSIM against reference images (`--pred_dir`, `--label_dir`), only for datasets with references.

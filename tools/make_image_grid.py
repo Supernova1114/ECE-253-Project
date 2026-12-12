@@ -9,9 +9,9 @@ import os
 
 from PIL import Image
 
-# Data (dataset_images/) and results (llm_eval/) live in <repo>/artifact2_haze/
-BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'artifact2_haze')
-SRC = os.path.join(BASE, 'dataset_images', 'original', 'custom_bottle_dataset', 'images')
+# Data (detection_results/) and results (evaluation/llm_eval/) live in the repo root
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(BASE, 'detection_results', 'original', 'custom_bottle_dataset', 'images')
 EXTS = ('.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff')
 
 
@@ -23,7 +23,7 @@ def main():
     p.add_argument('--rows', type=int, default=2)
     p.add_argument('--tile', type=int, default=800, help='width of each image in pixels (height keeps aspect ratio)')
     p.add_argument('--gap', type=int, default=10, help='white space between images in pixels (0 = none)')
-    p.add_argument('--out', default=os.path.join(BASE, 'dataset_images', 'original_bottle_grid.png'))
+    p.add_argument('--out', default=os.path.join(BASE, 'detection_results', 'original_bottle_grid.png'))
     opt = p.parse_args()
 
     files = {os.path.splitext(f)[0]: f for f in sorted(os.listdir(opt.src)) if f.lower().endswith(EXTS)}

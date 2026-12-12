@@ -1,8 +1,8 @@
 """Table image: best vs other enhancement method per artifact, by F1 change vs Original for each detector.
-Reads llm_eval/metrics_iou<x>.csv (run evaluate_llm_predictions.py first).
+Reads evaluation/llm_eval/metrics_iou<x>.csv (run evaluate_llm_predictions.py first).
 
 Usage:
-    python tools/make_best_method_table.py            # IoU 0.5 -> artifact2_haze/llm_eval/best_method_per_artifact_iou0.5.png
+    python tools/make_best_method_table.py            # IoU 0.5 -> evaluation/llm_eval/best_method_per_artifact_iou0.5.png
     python tools/make_best_method_table.py --iou 0.3
 """
 import argparse
@@ -13,8 +13,8 @@ from PIL import Image, ImageDraw
 
 from make_bottle_box_grid import load_font
 
-# Data (dataset_images/) and results (llm_eval/) live in <repo>/artifact2_haze/
-BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'artifact2_haze')
+# Data (detection_results/) and results (evaluation/llm_eval/) live in the repo root
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # (artifact, [(csv name, display name), ...]) - best method is chosen by the mean F1 change over the models
 ARTIFACTS = [
     ('1. Color distortion', [('Ancuti', 'Ancuti (2018)'), ('UIEC2-Net', 'UIEC²-Net (2021)')]),
@@ -31,7 +31,7 @@ def main():
     p.add_argument('--out', default=None)
     opt = p.parse_args()
     tag = f'iou{opt.iou:g}'
-    with open(os.path.join(BASE, 'llm_eval', f'metrics_{tag}.csv')) as f:
+    with open(os.path.join(BASE, 'evaluation', 'llm_eval', f'metrics_{tag}.csv')) as f:
         f1 = {(r['images'], r['model']): float(r['f1']) for r in csv.DictReader(f)}
     delta = lambda m, d: f1[(m, d)] - f1[('Original', d)]
 
@@ -80,7 +80,7 @@ def main():
     d.text((pad, y + 16 * S), '★ = best of the pair (highest mean F1 change).  Green = better than Original, '
            'red = worse.  Changes under ~0.05 (2-3 boxes) may be noise.', fill=GRAY, font=note_f)
 
-    out = opt.out or os.path.join(BASE, 'llm_eval', f'best_method_per_artifact_{tag}.png')
+    out = opt.out or os.path.join(BASE, 'evaluation', 'llm_eval', f'best_method_per_artifact_{tag}.png')
     img.save(out)
     print(f'Saved {out} ({W}x{H})')
 

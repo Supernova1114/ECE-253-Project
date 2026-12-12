@@ -13,7 +13,7 @@ averages of those changes (ΔIoU only over cases where IoU is defined on both ro
 Ranking uses --rank: f1+iou (default, ΔF1 + ΔIoU), f1, or iou.
 
 Usage:
-    python tools/make_bottle_box_slide.py                       # all three -> artifact2_haze/dataset_images/bottle_box_slide_<set>.png
+    python tools/make_bottle_box_slide.py                       # all three -> detection_results/bottle_box_slide_<set>.png
     python tools/make_bottle_box_slide.py --set uiec2_ancuti --seed 3
     python tools/make_bottle_box_slide.py --iou 0.3 --rank f1
     python tools/make_bottle_box_slide.py --cell 500            # higher resolution (same layout)
