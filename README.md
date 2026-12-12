@@ -12,8 +12,12 @@ Team Deep Divers: Cameron Rosenthal, Junwen Gu, Sean Lipps. Final report: `final
 | 2. Backscattering / haze | C3HLM (Wang et al. 2024) | USUIR (Fu et al. 2022) |
 | 3. Nonuniform illumination | Adaptive Multi-Scale Retinex (Jobson et al. 1997) | Modified Zero-DCE (Guo et al. 2020) |
 
-This repo holds the Artifact 2 code (C3HLM, USUIR) and the shared bottle-detection evaluation. The Artifact 1 and 3
-results (enhanced images + predictions) are in `artifact2_haze/dataset_images/<method>_results/`.
+This repository organizes the enhancement methods and shared bottle-detection evaluation into separate modules:
+
+- [Artifact 1: Color Distortion](artifact_color_distortion/)
+- [Artifact 2: Backscattering / Haze](artifact_haze/)
+- [Artifact 3: Nonuniform Illumination and Combined Enhancement](artifact_nonuniform_illumination/)
+- [Shared Evaluation Tools](tools/)
 
 Detectors, each run on the original and every enhanced version of the 26 bottle photos (details in `artifact2_haze/eval_info/`):
 - **Claude Opus 5.5** (LLM): views each image with a percent grid, zooms in where needed, writes boxes by hand.
@@ -146,6 +150,81 @@ python measure.py --pred_dir ../dataset_images/usuir_results/uieb_model/J \
 ```
 Outputs and references are matched by file name (the extension may differ).
 
+## Artifact 3: Nonuniform Illumination
+
+| Method | Type | Reference |
+|---|---|---|
+| Adaptive Multi-Scale Retinex (MSR) | Classical | Jobson et al., IEEE TIP, 1997 |
+| Modified Zero-DCE (Phase 2 H1) | Learned | Guo et al., CVPR, 2020 |
+
+### Adaptive Multi-Scale Retinex
+
+Adaptive MSR estimates local illumination through multi-scale Gaussian filtering and
+adjusts enhancement strength spatially. Dark regions receive stronger correction,
+while well-illuminated regions undergo limited brightness adjustment.
+
+The implementation includes the original spatial-domain algorithm and accelerated
+Pyramid and FFT implementations for high-resolution underwater images.
+
+### Modified Zero-DCE
+
+The modified Zero-DCE model estimates pixel-wise enhancement curves using a
+lightweight convolutional neural network. The final Phase 2 H1 configuration reduces
+the exposure target from 0.60 to 0.40 and replaces the original color constancy
+loss with an input-relative chromaticity preservation loss.
+
+Training and validation use the NUIPUI dataset with a fixed split of 960 training,
+120 validation, and 120 test image pairs.
+
+### Implementation and reproduction
+
+The [Artifact 3 module](artifact_nonuniform_illumination/README.md) contains
+the full environment setup, training instructions, dataset preparation,
+benchmark results, and reproduction commands.
+
+| Directory | Contents |
+|---|---|
+| [code](artifact_nonuniform_illumination/code/) | Enhancement algorithms, training, inference, and evaluation |
+| [checkpoints](artifact_nonuniform_illumination/checkpoints/) | Trained Zero-DCE model checkpoints |
+| [notebooks](artifact_nonuniform_illumination/notebooks/) | Four Google Colab experiment notebooks |
+| [datasets](artifact_nonuniform_illumination/datasets/) | Legacy and final bottle annotations |
+| [results](artifact_nonuniform_illumination/results/) | Saved predictions and quantitative evaluation results |
+| [figures](artifact_nonuniform_illumination/figures/) | Qualitative and quantitative comparisons |
+| [splits](artifact_nonuniform_illumination/splits/) | Reproducible NUIPUI dataset splits |
+| [logs](artifact_nonuniform_illumination/logs/) | Training configurations and histories |
+
+## Combined Enhancement Pipelines
+
+We evaluated two three-stage pipelines to investigate the cumulative effect of
+correcting color distortion, haze, and nonuniform illumination.
+
+1. Ancuti → C3HLM → Adaptive MSR
+2. Ancuti → C3HLM → Modified Zero-DCE (Phase 2 H1)
+
+### RF-DETR Large detection results
+
+All results below use the final v2 annotations, containing 92 bottles across
+26 underwater photographs. Detection matching uses an IoU threshold of 0.5.
+
+| Method | mAP50 | Recall | F1 | Relative mAP50 change |
+|---|---:|---:|---:|---:|
+| Original | 0.4128 | 0.2609 | 0.3750 | — |
+| Adaptive MSR | **0.4436** | **0.3478** | **0.4295** | **+7.5%** |
+| Modified Zero-DCE | 0.2870 | 0.1739 | 0.2689 | −30.5% |
+| Ancuti → C3HLM → Adaptive MSR | 0.1458 | 0.0978 | 0.1622 | −64.7% |
+| Ancuti → C3HLM → Modified Zero-DCE | 0.2260 | 0.1739 | 0.2388 | −45.3% |
+
+Adaptive MSR improved detection when applied individually, increasing the number
+of true positives from 24 to 32. Both three-stage pipelines reduced detection
+performance, suggesting that successive enhancement operations may suppress
+features useful for object detection.
+
+Detailed results are available in the following files:
+
+- [RF-DETR evaluation across all methods](artifact_nonuniform_illumination/results/summary/04_rfdetr_v2_all_methods.csv)
+- [Two-stage and three-stage pipeline comparisons](artifact_nonuniform_illumination/results/summary/07_combined_two_and_three_stage_v2.csv)
+- [Final ground-truth annotations](artifact_nonuniform_illumination/datasets/annotations_v2/ground_truth_v2.json)
+
 ## Bottle detection
 
 Every analysis script (use case, options, outputs, data layout) is documented in
@@ -207,7 +286,7 @@ python tools/make_best_method_table.py              # best vs other method per a
 ```
 Matching (`box_metrics.py`): class-agnostic, greedy one-to-one by highest IoU, a match needs IoU ≥ 0.5.
 Precision = TP / predictions, recall = TP / ground-truth bottles, F1 = their harmonic mean, mean IoU = average IoU of
-the matched boxes. The predictions have no confidence scores, so mAP can't be computed.
+the matched boxes. The shared YOLO-format TXT predictions omit confidence scores, so mAP cannot be computed from these files. The Artifact 3 module separately retains confidence-scored RF-DETR JSON predictions for mAP evaluation.
 
 IoU ≥ 0.5, 26 images, 92 ground-truth bottles (IoU ≥ 0.3 version in `llm_eval/metrics_iou0.3.md`):
 
