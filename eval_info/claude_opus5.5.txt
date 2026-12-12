@@ -1,0 +1,15 @@
+Model: Opus 5.5 Medium
+
+26 images
+
+4m 39s - 8 min
+
+Prompt:
+
+ You are to look at the images within /home/cameron/workspaces/ECE-253-Project/artifact2_haze/dataset_images/c3hlm_results/custom_bottle_dataset/results/;  Each image contains a set of bottles. You are to find and box each bottle. You are not allowed to use any existing annotations within this repo. Place your predicted annotations in YOLO.txt format within /home/cameron/workspaces/ECE-253-Project/artifact2_haze/dataset_images/c3hlm_results/custom_bottle_dataset/opus5.5_predictions/;
+
+The models behavior: 
+
+Working through the images one at a time: viewing each one with a percent grid, zooming in where needed, and writing down boxes by hand.
+
+

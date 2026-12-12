@@ -1,0 +1,7 @@
+Model: RF-DETR Large
+
+ 730–960 ms per image on a Tesla T4 GPU, averaging around 800 ms per image, or 1.25 FPS
+
+This includes image loading and preprocessing, and the model was not optimized for inference, so the actual model-only inference latency may be lower.
+
+
