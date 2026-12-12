@@ -63,7 +63,7 @@ artifact_nonuniform_illumination/ Artifact 3 + combined pipelines: Adaptive MSR,
                                   port, RF-DETR / YOLO evaluation, checkpoints, logs, results, notebooks + README
 detection_results/                   bottle dataset: ground truth + every detector's predictions (images not in git)
   original/custom_bottle_dataset/
-    images/                       the 26 photos (download, see "Data")
+    images/                       the 26 photos (not in the repo yet, see "Data")
     annotations/                  ground truth, YOLO txt, class 0 = bottle (92 boxes)
     opus5.5_predictions/          \
     gemini4_neon_predictions/      > one YOLO txt per image (class ignored when scoring)
@@ -85,9 +85,8 @@ annotations (87 bottles) are kept in `artifact_nonuniform_illumination/datasets/
 
 ## Data
 
-The photos and enhanced images (about 4.7 GB) are too large for git. Download them from
-**TODO: add shared Google Drive link** and unzip into the repo root so the folders match the layout above (each
-`images/`, `results/` or `J/` folder next to its prediction folders).
+The photos and enhanced images (about 4.7 GB) are not in the repo yet. They go in `detection_results/` following
+the layout above (each `images/`, `results/` or `J/` folder next to its prediction folders).
 
 Everything else needed to reproduce the scores is in git: the ground truth, all 21 sets of predictions (7 image sets ×
 3 detectors), and the trained Zero-DCE checkpoints. Public datasets:
@@ -112,10 +111,10 @@ run cells 17–19 of
 [`artifact_nonuniform_illumination/notebooks/04_Team_Combined_Pipeline.ipynb`](artifact_nonuniform_illumination/notebooks/04_Team_Combined_Pipeline.ipynb)
 (see section 12 of the [Artifact 3 README](artifact_nonuniform_illumination/README.md)).
 
-### 2. Detection figures (needs the images from "Data")
+### 2. Detection figures (needs the photos and enhanced images, see "Data")
 
 ```bash
-python tools/make_bottle_box_slide.py     # report Figures 6, 8, 10 -> detection_results/bottle_box_slide_<pair>.png
+python tools/make_bottle_box_slide.py     # report Figures 6, 8, 10 -> detection_results/bottle_box_slide_<pair>.png (copies in evaluation/grid_comparison_graphs/)
 python tools/make_bottle_box_grid.py      # all 26 images per method pair -> detection_results/bottle_box_grid_<pair>.png
 python tools/make_image_grid.py           # dataset figure (Figure 5) -> detection_results/original_bottle_grid.png
 python tools/annotation_visualizer.py     # interactive viewer for the ground truth or any prediction folder
