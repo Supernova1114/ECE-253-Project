@@ -16,7 +16,6 @@ dataset we collected. Project proposal: [`documents/project_proposal_revised.pdf
 ## Results
 
 **Dataset.** 26 underwater photographs (4608 × 3456) captured in RAW and JPEG formats near The Marine Room, with 92 manually annotated bottles. The JPEG images are included in this repository.
-hand-labeled bottles.
 
 **Detectors.** Every original and enhanced image goes to three detectors (details in [`evaluation/eval_info/`](evaluation/eval_info/)):
 - **Claude Opus 5.5** (LLM): views each image with a percent grid, zooms in where needed, writes boxes by hand.
@@ -159,9 +158,7 @@ These read only the ground truth and prediction files in `detection_results/`, a
 RF-DETR single-method and two-stage evaluation results can be recomputed from saved prediction JSONs using cells 17–18 (zero-based indexing) of [Notebook 04](artifact_nonuniform_illumination/notebooks/04_Team_Combined_Pipeline.ipynb). Update the project root path before execution. See section 12 of the [Artifact 3 README](artifact_nonuniform_illumination/README.md) for additional setup instructions.
 
 The final three-stage pipeline results are available in the [combined evaluation summary](artifact_nonuniform_illumination/results/summary/07_combined_two_and_three_stage_v2.csv). Re-running the full three-stage inference pipeline requires the corresponding enhancement inputs and model dependencies.
-run cells 17–18 (zero-based indexing) of
-[`artifact_nonuniform_illumination/notebooks/04_Team_Combined_Pipeline.ipynb`](artifact_nonuniform_illumination/notebooks/04_Team_Combined_Pipeline.ipynb)
-(see section 12 of the [Artifact 3 README](artifact_nonuniform_illumination/README.md)).
+
 
 ### 2. Detection figures (needs the photos and enhanced images, see "Data")
 
