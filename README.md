@@ -61,9 +61,9 @@ artifact_color_distortion/        Artifact 1: Ancuti and UIEC²-Net Colab notebo
 artifact_haze/                    Artifact 2: C3HLM (MATLAB) and USUIR (PyTorch) code + README
 artifact_nonuniform_illumination/ Artifact 3 + combined pipelines: Adaptive MSR, Zero-DCE training, C3HLM Python/CUDA
                                   port, RF-DETR / YOLO evaluation, checkpoints, logs, results, notebooks + README
-detection_results/                   bottle dataset: ground truth + every detector's predictions (images not in git)
+detection_results/                   bottle dataset: ground truth + every detector's predictions (original JPGs included, enhanced images excluded)
   original/custom_bottle_dataset/
-    images/                       the 26 photos (not in the repo yet, see "Data")
+    images/                       26 original underwater test photos (4608 x 3456 JPG)
     annotations/                  ground truth, YOLO txt, class 0 = bottle (92 boxes)
     opus5.5_predictions/          \
     gemini4_neon_predictions/      > one YOLO txt per image (class ignored when scoring)
@@ -85,14 +85,64 @@ annotations (87 bottles) are kept in `artifact_nonuniform_illumination/datasets/
 
 ## Data
 
-The photos and enhanced images (about 4.7 GB) are not in the repo yet. They go in `detection_results/` following
-the layout above (each `images/`, `results/` or `J/` folder next to its prediction folders).
+### Original underwater bottle dataset
 
-Everything else needed to reproduce the scores is in git: the ground truth, all 21 sets of predictions (7 image sets ×
-3 detectors), and the trained Zero-DCE checkpoints. Public datasets:
-- **UIEB** (training UIEC²-Net): <https://li-chongyi.github.io/proj_benchmark.html>
-- **NUIPUI** (training Zero-DCE): <https://github.com/Hou-Guojia/NUIPUI>; where to put it is in section 4 of the
-  [Artifact 3 README](artifact_nonuniform_illumination/README.md)
+The repository includes all 26 original underwater photographs
+used in the final bottle detection benchmark.
+
+| Property | Details |
+|---|---|
+| Original images | 26 JPEG photographs |
+| Resolution | 4608 × 3456 pixels |
+| Ground-truth bottles | 92 (v2 annotations) |
+| Annotation format | YOLO bounding boxes |
+| Detection class | Bottle |
+| Matching threshold | IoU ≥ 0.5 |
+
+- [Original test photographs](detection_results/original/custom_bottle_dataset/images/)
+- [Ground-truth annotations](detection_results/original/custom_bottle_dataset/annotations/)
+- [COCO-format ground truth](artifact_nonuniform_illumination/datasets/annotations_v2/ground_truth_v2.json)
+
+The photographs retain their original resolution and decoded RGB
+pixel values. Camera metadata has been removed before publication.
+
+The original supplementary enhancement experiments used 58
+self-collected photographs across two datasets. This release
+includes the 26 annotated test images used for the final detection
+benchmark. The remaining 32 supplementary images are excluded.
+
+### Evaluation and reproduction
+
+The repository includes the ground-truth annotations, all 21 sets
+of detector predictions (7 image sets × 3 detectors), saved
+RF-DETR prediction JSONs, trained Zero-DCE checkpoints, and
+evaluation results.
+
+Detection scores can be recomputed from the saved predictions
+without rerunning GPU inference.
+
+Full-resolution enhanced images are excluded due to storage
+requirements. Regenerating detection grids requires the
+corresponding enhanced images.
+
+For the illumination enhancement module, use the original images
+linked above as the benchmark input directory. Some supplementary
+experiment scripts and notebooks retain the original dataset
+paths and image-count assumptions (25 and 33 images).
+
+The Artifact 1 notebooks originally use RAW DNG inputs.
+Exact reproduction of those RAW-processing experiments requires
+the corresponding RAW files, which are not included here.
+
+### External datasets
+
+- **UIEB** (UIEC²-Net training):
+  https://li-chongyi.github.io/proj_benchmark.html
+- **NUIPUI** (Zero-DCE training):
+  https://github.com/Hou-Guojia/NUIPUI
+
+See the [Artifact 3 README](artifact_nonuniform_illumination/README.md)
+for detailed training and evaluation instructions.
 
 ## Reproducing the results
 
@@ -107,7 +157,7 @@ python tools/make_best_method_table.py                # evaluation/llm_eval/best
 These read only the ground truth and prediction files in `detection_results/`, and reproduce the F1 table above.
 
 The RF-DETR mAP50 table and the combined-pipeline results come from the saved RF-DETR prediction JSONs, offline:
-run cells 17–19 of
+run cells 17–18 (zero-based indexing) of
 [`artifact_nonuniform_illumination/notebooks/04_Team_Combined_Pipeline.ipynb`](artifact_nonuniform_illumination/notebooks/04_Team_Combined_Pipeline.ipynb)
 (see section 12 of the [Artifact 3 README](artifact_nonuniform_illumination/README.md)).
 

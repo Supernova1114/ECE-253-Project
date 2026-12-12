@@ -11,3 +11,6 @@ detection_results/**/*.jpeg
 detection_results/**/*.bmp
 detection_results/**/*.dng
 detection_results/**/*.DNG
+
+# Include the 26 original benchmark photographs
+!detection_results/original/custom_bottle_dataset/images/*.JPG
