@@ -1,0 +1,36 @@
+scope,category,baseline,modified_method,psnr_gain_db,ssim_gain
+overall,overall,Original Input,Modified Zero-DCE (Scratch),5.011503282293564,0.24936258004357426
+overall,overall,MSR,Modified Zero-DCE (Scratch),9.21078132837668,0.24489110304663586
+overall,overall,Adaptive MSR,Modified Zero-DCE (Scratch),7.354196807152894,0.19962334539741278
+overall,overall,Official Pretrained Zero-DCE,Modified Zero-DCE (Scratch),0.11208383359686991,0.006357732166846652
+overall,overall,Original Zero-DCE (Scratch),Modified Zero-DCE (Scratch),1.8705003942066156,0.052034110079208995
+category,LD-1,Original Input,Modified Zero-DCE (Scratch),6.5394698998974174,0.48580820150673387
+category,LD-2,Original Input,Modified Zero-DCE (Scratch),5.758823097544671,0.29421323388814935
+category,LD-3,Original Input,Modified Zero-DCE (Scratch),4.921427007296749,0.20996130555868142
+category,LD-4,Original Input,Modified Zero-DCE (Scratch),4.514730188841707,0.16994887888431554
+category,LD-5,Original Input,Modified Zero-DCE (Scratch),3.456107052114829,0.12277602553367617
+category,LD-6,Original Input,Modified Zero-DCE (Scratch),4.878462448065999,0.21346783488988885
+category,LD-1,MSR,Modified Zero-DCE (Scratch),11.20278187284067,0.30581227056682103
+category,LD-2,MSR,Modified Zero-DCE (Scratch),8.815626323582904,0.22933311313390736
+category,LD-3,MSR,Modified Zero-DCE (Scratch),9.675065159101049,0.25821135342121126
+category,LD-4,MSR,Modified Zero-DCE (Scratch),8.648506491639617,0.2264825515449047
+category,LD-5,MSR,Modified Zero-DCE (Scratch),6.668190861863222,0.17059097588062289
+category,LD-6,MSR,Modified Zero-DCE (Scratch),10.254517261232612,0.2789163537323476
+category,LD-1,Adaptive MSR,Modified Zero-DCE (Scratch),10.665201185401587,0.2972235318273305
+category,LD-2,Adaptive MSR,Modified Zero-DCE (Scratch),6.881041851935745,0.18009732216596608
+category,LD-3,Adaptive MSR,Modified Zero-DCE (Scratch),7.814700238317572,0.20233826488256457
+category,LD-4,Adaptive MSR,Modified Zero-DCE (Scratch),6.319964307459157,0.16807149499654772
+category,LD-5,Adaptive MSR,Modified Zero-DCE (Scratch),3.55514053708629,0.10642837584018705
+category,LD-6,Adaptive MSR,Modified Zero-DCE (Scratch),8.889132722717008,0.24358108267188072
+category,LD-1,Official Pretrained Zero-DCE,Modified Zero-DCE (Scratch),-2.627343473261302,-0.046559153497219175
+category,LD-2,Official Pretrained Zero-DCE,Modified Zero-DCE (Scratch),-0.36960563275504654,-0.0032762706279754195
+category,LD-3,Official Pretrained Zero-DCE,Modified Zero-DCE (Scratch),0.9408698125673105,0.01615930497646334
+category,LD-4,Official Pretrained Zero-DCE,Modified Zero-DCE (Scratch),0.7786909917065685,0.025776165723800704
+category,LD-5,Official Pretrained Zero-DCE,Modified Zero-DCE (Scratch),1.1826668823552744,0.025909611582756065
+category,LD-6,Official Pretrained Zero-DCE,Modified Zero-DCE (Scratch),0.7672244209683967,0.020136734843254178
+category,LD-1,Original Zero-DCE (Scratch),Modified Zero-DCE (Scratch),3.2791548229935934,0.16659929305315013
+category,LD-2,Original Zero-DCE (Scratch),Modified Zero-DCE (Scratch),2.2972333014590056,0.06827539205551147
+category,LD-3,Original Zero-DCE (Scratch),Modified Zero-DCE (Scratch),2.2079752439010676,0.043344327807426475
+category,LD-4,Original Zero-DCE (Scratch),Modified Zero-DCE (Scratch),1.1577500260716391,0.014214047789573692
+category,LD-5,Original Zero-DCE (Scratch),Modified Zero-DCE (Scratch),1.5274073078287813,0.014300635457038857
+category,LD-6,Original Zero-DCE (Scratch),Modified Zero-DCE (Scratch),0.7534816629856209,0.00547096431255345

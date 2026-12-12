@@ -1,0 +1,11 @@
+{
+  "annotation_file": "/content/drive/MyDrive/ECE253_Project/datasets/annotations_v2/ground_truth_v2.json",
+  "images": 26,
+  "ground_truth_bottles": 92,
+  "methods": 15,
+  "detector": "RF-DETR Large",
+  "confidence_threshold": 0.25,
+  "iou_threshold": 0.5,
+  "ap_prediction_threshold": 0.001,
+  "predictions_reused": true
+}

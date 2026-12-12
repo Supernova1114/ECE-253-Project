@@ -1,0 +1,158 @@
+{
+  "total_images": 26,
+  "aligned_with_test26": true,
+  "classes": [
+    "bottle"
+  ],
+  "class_ids_present": [
+    0
+  ],
+  "v1_total_boxes": 87,
+  "v2_total_boxes": 92,
+  "net_delta_boxes": 5,
+  "unchanged_boxes": 87,
+  "added_boxes": 5,
+  "deleted_boxes": 0,
+  "modified_boxes": 0,
+  "max_intra_image_iou": 0.634066,
+  "duplicate_boxes_found": 1,
+  "border_rounding_notes": [
+    {
+      "file": "MICR0021.txt",
+      "line": 3,
+      "raw": "0 0.816070 0.857770 0.367860 0.284500",
+      "x1_norm": 0.6321399999999999,
+      "y1_norm": 0.71552,
+      "x2_norm": 1.0,
+      "y2_norm": 1.0000200000000001,
+      "max_overshoot_px": 0.0691
+    }
+  ],
+  "changed_images": [
+    {
+      "stem": "MICR0003",
+      "image_id": 3,
+      "v1_boxes": 3,
+      "v2_boxes": 4,
+      "added": [
+        {
+          "norm": [
+            0.57945,
+            0.53935,
+            0.15418,
+            0.09279
+          ],
+          "xywh": [
+            2314.87,
+            1703.65,
+            710.46,
+            320.68
+          ],
+          "raw": "0 0.579450 0.539350 0.154180 0.092790"
+        }
+      ],
+      "deleted": [],
+      "modified": []
+    },
+    {
+      "stem": "MICR0008",
+      "image_id": 7,
+      "v1_boxes": 2,
+      "v2_boxes": 3,
+      "added": [
+        {
+          "norm": [
+            0.4417,
+            0.7626,
+            0.1013,
+            0.0922
+          ],
+          "xywh": [
+            1801.96,
+            2476.22,
+            466.79,
+            318.64
+          ],
+          "raw": "0 0.441700 0.762600 0.101300 0.092200"
+        }
+      ],
+      "deleted": [],
+      "modified": []
+    },
+    {
+      "stem": "MICR0009",
+      "image_id": 8,
+      "v1_boxes": 3,
+      "v2_boxes": 4,
+      "added": [
+        {
+          "norm": [
+            0.70062,
+            0.68226,
+            0.07288,
+            0.0623
+          ],
+          "xywh": [
+            3060.54,
+            2250.24,
+            335.83,
+            215.31
+          ],
+          "raw": "0 0.700620 0.682260 0.072880 0.062300"
+        }
+      ],
+      "deleted": [],
+      "modified": []
+    },
+    {
+      "stem": "MICR0018",
+      "image_id": 16,
+      "v1_boxes": 3,
+      "v2_boxes": 4,
+      "added": [
+        {
+          "norm": [
+            0.29668,
+            0.31765,
+            0.03337,
+            0.1133
+          ],
+          "xywh": [
+            1290.22,
+            902.02,
+            153.77,
+            391.56
+          ],
+          "raw": "0 0.296680 0.317650 0.033370 0.113300"
+        }
+      ],
+      "deleted": [],
+      "modified": []
+    },
+    {
+      "stem": "MICR0025",
+      "image_id": 23,
+      "v1_boxes": 3,
+      "v2_boxes": 4,
+      "added": [
+        {
+          "norm": [
+            0.21703,
+            0.47897,
+            0.0602,
+            0.0753
+          ],
+          "xywh": [
+            861.37,
+            1525.2,
+            277.4,
+            260.24
+          ],
+          "raw": "0 0.217030 0.478970 0.060200 0.075300"
+        }
+      ],
+      "deleted": [],
+      "modified": []
+    }
+  ]
+}

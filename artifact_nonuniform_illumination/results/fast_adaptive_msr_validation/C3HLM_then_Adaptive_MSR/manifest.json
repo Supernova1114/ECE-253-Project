@@ -1,0 +1,26 @@
+{
+  "device": "cpu",
+  "torch_threads": 2,
+  "mode": "pyramid",
+  "min_coarse_sigma": 5.0,
+  "baseline_config": {
+    "sigmas": [
+      15.0,
+      80.0,
+      250.0
+    ],
+    "percentile_low": 1.0,
+    "percentile_high": 99.0,
+    "adaptive_gamma": 0.8,
+    "epsilon": 1e-06
+  },
+  "subset": "all",
+  "total_images": 26,
+  "computed_this_run": 26,
+  "measured_images": 26,
+  "mean_enhance_ms": 5546.176923076923,
+  "min_enhance_ms": 4412.4,
+  "median_enhance_ms": 5213.1,
+  "total_enhance_s": 144.2006,
+  "total_wall_s": 231.8731
+}

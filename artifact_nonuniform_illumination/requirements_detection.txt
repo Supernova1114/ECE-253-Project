@@ -1,0 +1,17 @@
+# Downstream Object Detection & Combined Pipeline Dependencies
+# Install core enhancement environment first:
+#   pip install -r code/requirements.txt
+# For CPU C3HLM `faithful` mode, also install:
+#   pip install -r code/c3hlm_py/requirements_c3hlm.txt
+
+# Pinned detector versions verified in Notebooks 02, 03, and 04
+rfdetr==1.13.0
+ultralytics==8.3.230
+pycocotools>=2.0.7
+
+# Classical joint preprocessing & HuggingFace MBARI model download (Notebook 03)
+opencv-python>=4.8,<5
+huggingface-hub>=0.20
+
+# PyTorch vision utilities used by detection detectors (installed alongside CUDA PyTorch)
+torchvision>=0.18

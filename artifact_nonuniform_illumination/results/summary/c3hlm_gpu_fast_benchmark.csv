@@ -1,0 +1,22 @@
+metric_group,metric_name,value,unit,context,source_location
+stage_timing_s,resize_down_s,0.432,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,stage1_color_remap_s,0.085,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,stage2_color_comp_s,0.009,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,stage3_airlight_s,0.732,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,stage3_quantize_s,0.503,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,stage3_vote_s,0.229,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,stage4_slic_kmeans_trans_s,0.706,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,stage4_slic_s,0.360,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,stage4_kmeans_s,0.330,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,stage5_wls_setup_s,0.007,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,stage5_wls_amg_build_s,0.000,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,stage5_wls_solve_s,0.096,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,stage5_wls_total_s,0.347,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,stage6_lab_enhance_s,0.114,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,resize_up_s,0.070,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+stage_timing_s,total_s,2.496,s,"MICR0001 (4608x3456 -> max_size=2048 -> 4608x3456), Colab Tesla T4, gpu_pcr_fgs_3iter",ECE253_Team_Combined_Pipeline.ipynb Cell 23
+memory_or_fidelity,peak_cuda_allocated_mb,1804.3,MB,MICR0001 vs MATLAB C3HLM reference,ECE253_Team_Combined_Pipeline.ipynb Cell 23
+memory_or_fidelity,matlab_similarity_mae,0.020662,float,MICR0001 vs MATLAB C3HLM reference,ECE253_Team_Combined_Pipeline.ipynb Cell 23
+memory_or_fidelity,matlab_similarity_rmse,0.026716,float,MICR0001 vs MATLAB C3HLM reference,ECE253_Team_Combined_Pipeline.ipynb Cell 23
+memory_or_fidelity,matlab_similarity_psnr_db,31.46,dB,MICR0001 vs MATLAB C3HLM reference,ECE253_Team_Combined_Pipeline.ipynb Cell 23
+memory_or_fidelity,matlab_similarity_ssim,0.973203,score,MICR0001 vs MATLAB C3HLM reference,ECE253_Team_Combined_Pipeline.ipynb Cell 23

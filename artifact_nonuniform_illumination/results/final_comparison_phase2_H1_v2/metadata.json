@@ -1,0 +1,240 @@
+{
+  "producer": "compare_methods.py",
+  "status": "complete",
+  "smoke_only": false,
+  "created_utc": "2026-12-06T03:17:12.883412+00:00",
+  "methods": [
+    "Original Input",
+    "MSR",
+    "Adaptive MSR",
+    "Official Pretrained Zero-DCE",
+    "Original Zero-DCE (Scratch)",
+    "Modified Zero-DCE (Scratch)"
+  ],
+  "method_directories": {
+    "Original Input": "original_input",
+    "MSR": "msr",
+    "Adaptive MSR": "adaptive_msr",
+    "Official Pretrained Zero-DCE": "official_pretrained",
+    "Original Zero-DCE (Scratch)": "original_scratch",
+    "Modified Zero-DCE (Scratch)": "modified_scratch"
+  },
+  "omitted_methods": [],
+  "checkpoints": {
+    "Original Zero-DCE (Scratch)": {
+      "path": "/content/drive/.shortcut-targets-by-id/1-l0If_aHwFa3-7vRecDTVDFo2sz-4mWK/ECE253_Project/checkpoints/zero_dce_scratch_seed42_l4/best.pth",
+      "sha256": "96fc75ad1b92e2bb9b4fca769ca4bd1766bf7a466c8ece2a9d89d335c0ac9b27",
+      "epoch": 1,
+      "initialization": {
+        "mode": "scratch",
+        "pretrained_path": null
+      },
+      "split_digest": "d954890c93b8fb8ef92900d25707c161474223d82a1a75eb5440c99810b8a9cc",
+      "config": {
+        "project_root": "/content/drive/MyDrive/ECE253_Project",
+        "dataset_root": "/content/ECE253_data/datasets",
+        "run_name": "zero_dce_scratch_seed42_l4",
+        "seed": 42,
+        "device": "cuda",
+        "image_size": 256,
+        "epochs": 200,
+        "batch_size": 16,
+        "num_workers": 2,
+        "learning_rate": 0.0001,
+        "weight_decay": 0.0001,
+        "grad_clip": 0.1,
+        "checkpoint_interval": 10,
+        "mixed_precision": false,
+        "deterministic": true,
+        "loss": {
+          "exposure_target": 0.6,
+          "exposure_patch": 16,
+          "weights": {
+            "spatial": 1.0,
+            "exposure": 10.0,
+            "color": 5.0,
+            "smoothness": 200.0
+          }
+        },
+        "evaluation": {
+          "image_size": 256,
+          "qualitative_count": 6
+        },
+        "baselines": {
+          "sigmas": [
+            15.0,
+            80.0,
+            250.0
+          ],
+          "percentile_low": 1.0,
+          "percentile_high": 99.0,
+          "adaptive_gamma": 0.8,
+          "epsilon": 1e-06
+        },
+        "smoke_test": false
+      },
+      "validation_best_psnr": 16.255359714415242,
+      "parameters": 79416
+    },
+    "Modified Zero-DCE (Scratch)": {
+      "path": "/content/drive/.shortcut-targets-by-id/1-l0If_aHwFa3-7vRecDTVDFo2sz-4mWK/ECE253_Project/checkpoints/exp_H1/best.pth",
+      "sha256": "16722cfe3ad40f8ea30d5b51ae227b3a754f4ac8aac9e63a8141f31e1e1cc42b",
+      "epoch": 56,
+      "initialization": {
+        "mode": "scratch",
+        "pretrained_path": null
+      },
+      "split_digest": "d954890c93b8fb8ef92900d25707c161474223d82a1a75eb5440c99810b8a9cc",
+      "config": {
+        "project_root": "/content/drive/MyDrive/ECE253_Project",
+        "dataset_root": "/content/ECE253_data/datasets",
+        "run_name": "exp_H1",
+        "seed": 42,
+        "device": "cuda",
+        "image_size": 256,
+        "epochs": 60,
+        "batch_size": 16,
+        "num_workers": 2,
+        "learning_rate": 0.0001,
+        "weight_decay": 0.0001,
+        "grad_clip": 0.1,
+        "checkpoint_interval": 10,
+        "mixed_precision": false,
+        "deterministic": true,
+        "loss": {
+          "exposure_target": 0.4,
+          "exposure_patch": 16,
+          "weights": {
+            "spatial": 1.0,
+            "exposure": 10.0,
+            "color": 0.0,
+            "smoothness": 200.0,
+            "chroma": 1.0
+          }
+        },
+        "evaluation": {
+          "image_size": 256,
+          "qualitative_count": 6
+        },
+        "baselines": {
+          "sigmas": [
+            15.0,
+            80.0,
+            250.0
+          ],
+          "percentile_low": 1.0,
+          "percentile_high": 99.0,
+          "adaptive_gamma": 0.8,
+          "epsilon": 1e-06
+        },
+        "smoke_test": false
+      },
+      "validation_best_psnr": 18.85211766166937,
+      "parameters": 79416
+    },
+    "Official Pretrained Zero-DCE": {
+      "path": "/content/drive/.shortcut-targets-by-id/1-l0If_aHwFa3-7vRecDTVDFo2sz-4mWK/ECE253_Project/checkpoints/official/Epoch99.pth",
+      "sha256": "a4395acb874f320375d9704997cef874eaaaaa26a1777ceb29a92b70f74c3612",
+      "parameters": 79416,
+      "provenance": "User-supplied official weights; origin not cryptographically certified"
+    }
+  },
+  "split_digest": "d954890c93b8fb8ef92900d25707c161474223d82a1a75eb5440c99810b8a9cc",
+  "manifest_sha256": {
+    "NUIPUI_splits.csv": "30a514be7aff2f1b8b81b00277a334768c37491e045e04848afa95eaa1f729fc",
+    "NUIPUI_train.csv": "6b348289540750d81101e3167c53d3330f384a381803e0d279ae427ae5574dea",
+    "NUIPUI_val.csv": "9af5d617ee35a6477b31d3bba5433557d5bd2c8e29f381bd819dc49242d9e8e9",
+    "NUIPUI_test.csv": "3e2bc2c7f347f2fb885b38f62e712d89d507ccad5631c371add17cb24e51dd5b"
+  },
+  "arguments": {
+    "config": "/content/drive/MyDrive/ECE253_Project/code/config.yaml",
+    "project_root": "/content/drive/MyDrive/ECE253_Project",
+    "dataset_root": "/content/ECE253_data/datasets",
+    "device": "cuda",
+    "output_name": "final_comparison_phase2_H1_v2",
+    "original_checkpoint": null,
+    "modified_checkpoint": "/content/drive/MyDrive/ECE253_Project/checkpoints/exp_H1/best.pth",
+    "official_weights": null,
+    "image_size": 256,
+    "native_resolution": false,
+    "smoke_test": false,
+    "skip_independent": false,
+    "skip_quantitative": false,
+    "skip_ablation": true,
+    "overwrite": false
+  },
+  "source_sha256": {
+    "model.py": "9b90b812e067d97fa3f9f1ebf208fae445206f1152586589f69dbe9175061b00",
+    "dataset.py": "7e5b89964cfb5aee5d1ea37da6d5a4585ccbf7b930dfd76cd3347ac63f178b2d",
+    "utils.py": "5eab68abdec131cd69d6e982ba3f4b99540dffefb59431f01fef2f77a1c212fb",
+    "baselines.py": "e4aa0ee27dfa32f3f64d03633f9915743aa0f1a8682e10bb934b40e8c821145a",
+    "evaluate.py": "d6bd5ce54ce2533390cce06ca0f90e0bacf76c7a148baf5419dd8fe241116ee7",
+    "inference.py": "6a7e79aed4fc31651ab30da2d84ba0aa3fdf40e283270ce660bc24af42615bc2",
+    "visualize.py": "f217e8109c9b5edd1bc10738a6b9d20069a456bc1a483fff4913dbe96763ba57",
+    "train.py": "7fd2301f46960ac7cf8e00639c8c8c5796f0db4221e9a1e283ff0211c54978af",
+    "compare_methods.py": "d8d5d056217d979c37c9004d4eafa416681f34c4b825892a364ab7d2bbb8c3f9",
+    "self_test.py": "18f30c8920dfcab9e933ba6c6c0fac14ce2bce25e049de414c3d7d91ee3f6b3a",
+    "losses.py": "8b8ac8f0b24ae00f2c9649b52bd104ec44e3d8432dcd09a27cce979d0b56ab3a"
+  },
+  "baseline_config": {
+    "sigmas": [
+      15.0,
+      80.0,
+      250.0
+    ],
+    "percentile_low": 1.0,
+    "percentile_high": 99.0,
+    "adaptive_gamma": 0.8,
+    "epsilon": 1e-06
+  },
+  "config_sha256": "e7bc81fad1f164fba146c2fe3665286266cddb0cf5e295de3450e79b47059952",
+  "device": "cuda",
+  "torch_threads": 6,
+  "preprocessing": {
+    "rgb": true,
+    "exif_correction": true,
+    "resize": "PIL bilinear square",
+    "size": 256,
+    "dtype": "float32",
+    "range": [
+      0,
+      1
+    ],
+    "independent_native": false
+  },
+  "metrics": {
+    "data_range": 1.0,
+    "std_ddof": 0,
+    "quantization": "Metrics before PNG rounding",
+    "psnr": "RGB MSE",
+    "ssim": "RGB average, 7x7 uniform window, sample covariance",
+    "exact_matches": "Infinite PSNR retained; undefined dispersion/gains left empty"
+  },
+  "timing": "Batch 1 float32; 3 neural warmups per shape, one per Retinex method. CUDA synchronization before/after each timed call. Includes array/tensor conversion and transfers. Excludes warmup, file I/O, resize, metrics, plots. MSR and Adaptive MSR on CPU, networks on selected device, Original is a copy. Single observation per image, not hardware-normalized.",
+  "example_selection": "Lowest numeric ID in each LD category; first three lexicographic filenames per independent dataset. No metric-based selection.",
+  "skipped": {
+    "quantitative": false,
+    "independent": false,
+    "ablation": true
+  },
+  "completed_stages": [
+    "quantitative",
+    "independent"
+  ],
+  "nuipui": {
+    "split": "test",
+    "count": 120,
+    "examples": [
+      "7",
+      "217",
+      "401",
+      "641",
+      "803",
+      "1011"
+    ]
+  },
+  "independent_counts": {
+    "our_dataset": 25,
+    "our_dataset_2": 33
+  }
+}

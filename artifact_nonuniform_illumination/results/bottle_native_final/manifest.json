@@ -1,0 +1,51 @@
+{
+  "resolution": [
+    4608,
+    3456
+  ],
+  "images": [
+    "MICR0001.JPG",
+    "MICR0002.JPG",
+    "MICR0003.JPG",
+    "MICR0004.JPG",
+    "MICR0005.JPG",
+    "MICR0007.JPG",
+    "MICR0008.JPG",
+    "MICR0009.JPG",
+    "MICR0010.JPG",
+    "MICR0011.JPG",
+    "MICR0012.JPG",
+    "MICR0013.JPG",
+    "MICR0014.JPG",
+    "MICR0015.JPG",
+    "MICR0016.JPG",
+    "MICR0018.JPG",
+    "MICR0019.JPG",
+    "MICR0020.JPG",
+    "MICR0021.JPG",
+    "MICR0022.JPG",
+    "MICR0023.JPG",
+    "MICR0024.JPG",
+    "MICR0025.JPG",
+    "MICR0026.JPG",
+    "MICR0027.JPG",
+    "MICR0028.JPG"
+  ],
+  "tile_size": 768,
+  "halo": 16,
+  "methods": [
+    "original",
+    "msr",
+    "adaptive_msr",
+    "official_zero_dce",
+    "scratch_zero_dce",
+    "phase1_D",
+    "phase2_H1"
+  ],
+  "checkpoint_sha256": {
+    "official": "a4395acb874f320375d9704997cef874eaaaaa26a1777ceb29a92b70f74c3612",
+    "scratch": "96fc75ad1b92e2bb9b4fca769ca4bd1766bf7a466c8ece2a9d89d335c0ac9b27",
+    "D": "c90825ab8a199ce2d858d9cbbf9d3843bc3f4395646c6161ed6d2c3456f11e02",
+    "H1": "16722cfe3ad40f8ea30d5b51ae227b3a754f4ac8aac9e63a8141f31e1e1cc42b"
+  }
+}

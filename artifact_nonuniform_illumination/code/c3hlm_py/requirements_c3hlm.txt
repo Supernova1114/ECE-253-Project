@@ -1,0 +1,12 @@
+# Core scientific stack (pre-installed on Google Colab)
+numpy>=1.24,<3
+scipy>=1.10,<2
+scikit-image>=0.21,<1
+Pillow>=10,<14
+
+# Required for CPU `faithful` mode on megapixel images (WLS AMG solver)
+pyamg>=5.0,<6
+
+# Required for `gpu_fast` mode (pre-installed with CUDA on Google Colab).
+# If installing outside Colab, install a CUDA-enabled PyTorch wheel from https://pytorch.org/get-started/locally/
+# torch>=2.1

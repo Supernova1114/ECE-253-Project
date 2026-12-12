@@ -1,0 +1,52 @@
+# Large datasets & third-party raw images (obtain separately; see README.md)
+datasets/NUIPUI/
+datasets/UIEB/
+datasets/our_dataset/
+datasets/our_dataset_2/
+# Note: Both datasets/annotations/ (legacy v1, 87 bottles) and datasets/annotations_v2/ (final v2, 92 bottles) are intentionally tracked for reproducibility.
+
+# External, oversized (>50 MB), or intermediate training checkpoints
+checkpoints/official/
+checkpoints/yolo/
+checkpoints/**/last.pth
+checkpoints/**/epoch_*.pth
+checkpoints/*_smoke/
+
+# Large high-resolution enhanced image folders & temporary smoke-test outputs
+results/**/*_smoke/
+results/**/enhanced/
+results/**/independent/
+results/**/nuipui/enhanced/
+results/**/bottle_native_final/*/*.png
+results/bottle_joint_enhancement_v1/
+results/bottle_team_combined_rfdetr_v1/enhanced/
+results/bottle_three_artifact_rfdetr_v2/enhanced/
+results/fast_adaptive_msr_validation/*/*.png
+
+# Oversized raw detection grids (>10 MB PNGs; compressed JPEGs kept in figures/detection_v2/)
+results/**/combined_detection_grid_v2.png
+results/**/combined_qualitative.png
+results/**/illumination_detection_grid_v2.png
+results/**/illumination_detection_examples.png
+
+# Downloaded detector caches
+*.pt
+!checkpoints/zero_dce_scratch_seed42_l4/best.pth
+!checkpoints/exp_D/best.pth
+!checkpoints/exp_H1/best.pth
+
+# Python / Jupyter / OS artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store
+._*
+__MACOSX/
+*.part
+*.tmp
+
+# Internal handoff doc (remove before public release if desired)
+GITHUB_PREPARATION_STATUS.md

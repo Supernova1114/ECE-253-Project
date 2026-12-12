@@ -1,0 +1,35 @@
+project_root: /content/drive/MyDrive/ECE253_Project
+dataset_root: null
+run_name: exp_F
+seed: 42
+device: auto
+image_size: 256
+epochs: 20
+batch_size: 16
+num_workers: 2
+learning_rate: 0.0001
+weight_decay: 0.0001
+grad_clip: 0.1
+checkpoint_interval: 10
+mixed_precision: false
+deterministic: true
+loss:
+  exposure_target: 0.4
+  exposure_patch: 16
+  weights:
+    spatial: 1.0
+    exposure: 10.0
+    color: 0.0
+    smoothness: 200.0
+evaluation:
+  image_size: 256
+  qualitative_count: 6
+baselines:
+  sigmas:
+  - 15.0
+  - 80.0
+  - 250.0
+  percentile_low: 1.0
+  percentile_high: 99.0
+  adaptive_gamma: 0.8
+  epsilon: 1.0e-06
