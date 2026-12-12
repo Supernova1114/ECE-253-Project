@@ -15,7 +15,7 @@ dataset we collected. Project proposal: [`documents/project_proposal_revised.pdf
 
 ## Results
 
-**Dataset.** 26 photos (`MICR*.JPG`, 4608×3456, RAW + JPEG) taken while snorkeling by The Marine Room, with 92
+**Dataset.** 26 underwater photographs (4608 × 3456) captured in RAW and JPEG formats near The Marine Room, with 92 manually annotated bottles. The JPEG images are included in this repository.
 hand-labeled bottles.
 
 **Detectors.** Every original and enhanced image goes to three detectors (details in [`evaluation/eval_info/`](evaluation/eval_info/)):
@@ -49,7 +49,7 @@ for RF-DETR only.
 | Ancuti → C3HLM → Adaptive MSR | 0.1458 | 0.0978 | 0.1622 | −64.7% |
 | Ancuti → C3HLM → Modified Zero-DCE | 0.2260 | 0.1739 | 0.2388 | −45.3% |
 
-Ancuti is the best color method, and USUIR the least harmful haze method (neither haze method helps). Adaptive MSR is
+Ancuti performed best among the color correction methods. Neither haze removal method consistently improved detection across all three detectors, although USUIR generally preserved F1 scores better than C3HLM. Adaptive MSR is
 the best illumination method and the only one that improves all three detectors. Stacking all three corrections
 lowers RF-DETR mAP50 by 45–65%: better-looking images do not necessarily give better detection.
 
@@ -156,7 +156,9 @@ python tools/make_best_method_table.py                # evaluation/llm_eval/best
 ```
 These read only the ground truth and prediction files in `detection_results/`, and reproduce the F1 table above.
 
-The RF-DETR mAP50 table and the combined-pipeline results come from the saved RF-DETR prediction JSONs, offline:
+RF-DETR single-method and two-stage evaluation results can be recomputed from saved prediction JSONs using cells 17–18 (zero-based indexing) of [Notebook 04](artifact_nonuniform_illumination/notebooks/04_Team_Combined_Pipeline.ipynb). Update the project root path before execution. See section 12 of the [Artifact 3 README](artifact_nonuniform_illumination/README.md) for additional setup instructions.
+
+The final three-stage pipeline results are available in the [combined evaluation summary](artifact_nonuniform_illumination/results/summary/07_combined_two_and_three_stage_v2.csv). Re-running the full three-stage inference pipeline requires the corresponding enhancement inputs and model dependencies.
 run cells 17–18 (zero-based indexing) of
 [`artifact_nonuniform_illumination/notebooks/04_Team_Combined_Pipeline.ipynb`](artifact_nonuniform_illumination/notebooks/04_Team_Combined_Pipeline.ipynb)
 (see section 12 of the [Artifact 3 README](artifact_nonuniform_illumination/README.md)).
